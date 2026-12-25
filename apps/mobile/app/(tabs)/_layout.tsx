@@ -12,6 +12,8 @@ export default function TabsLayout() {
       }}
     >
       <Tabs.Screen name="deals" options={{ title: 'Deals' }} />
+      <Tabs.Screen name="portfolio" options={{ title: 'Portfolio' }} />
+      <Tabs.Screen name="founder" options={{ title: 'Founder' }} />
       <Tabs.Screen name="copilot" options={{ title: 'Copilot' }} />
     </Tabs>
   );

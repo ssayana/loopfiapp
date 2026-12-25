@@ -1,9 +1,14 @@
 import crypto from 'node:crypto';
 import type {
+  AdminInvestorApproval,
+  ChatMessage,
   DealDetail,
   DealEngagementStatus,
+  FounderDiscoveredInvestor,
   InvestorRosterEntry,
+  MasterCountry,
   PlatformSettings,
+  PortfolioInvestment,
   ProfileVisibility,
   SubscriptionTier,
   UserRole
@@ -67,6 +72,11 @@ export const store: {
   settings: PlatformSettings;
   deals: DealDetail[];
   rosters: Record<string, Array<InvestorRosterEntry & { status: DealEngagementStatus }>>;
+  portfolio: PortfolioInvestment[];
+  discoverableInvestors: FounderDiscoveredInvestor[];
+  countries: MasterCountry[];
+  approvals: AdminInvestorApproval[];
+  chatMessages: ChatMessage[];
   users: StoredUser[];
   wave1SentDeals: Set<string>;
   wave2SentDeals: Set<string>;
@@ -252,6 +262,81 @@ export const store: {
       { userId: 'inv-4', displayName: 'Ananya Rao', visibility: 'NAME_ONLY', roleTitle: 'Managing Partner', focusAreas: ['ClimateTech'], status: 'INTERESTED' }
     ]
   },
+  portfolio: [
+    {
+      id: 'inv-p1',
+      year: 2025,
+      startupName: 'MedGrid Bio',
+      fundingStage: 'Seed',
+      amountInvestedUsd: 25000,
+      equityOwnedPct: 0.8,
+      status: 'ACTIVE',
+      currentRound: 'Series A',
+      irrPct: 28,
+      multipleX: 2.4,
+      latestReportLabel: 'Q4 2026 Report'
+    },
+    {
+      id: 'inv-p2',
+      year: 2024,
+      startupName: 'CloudLedger HQ',
+      fundingStage: 'Pre-Seed',
+      amountInvestedUsd: 20000,
+      equityOwnedPct: 1.1,
+      status: 'EXIT',
+      irrPct: 42,
+      multipleX: 3.1,
+      latestReportLabel: 'Exit Summary PDF'
+    }
+  ],
+  discoverableInvestors: [
+    {
+      userId: 'disc-1',
+      displayName: 'Sekhar Medisetti',
+      city: 'Atlanta',
+      profession: 'Private Equity Partner',
+      focusAreas: ['HealthTech', 'AI'],
+      experienceLevel: 'High (25+ deals)'
+    },
+    {
+      userId: 'disc-2',
+      displayName: 'Dr. Nina Shah',
+      city: 'Boston',
+      profession: 'Surgeon',
+      focusAreas: ['HealthTech', 'ClimateTech'],
+      experienceLevel: 'Medium (10–25 deals)'
+    },
+    {
+      userId: 'disc-3',
+      displayName: 'David Chen',
+      city: 'San Francisco',
+      profession: 'Tech Executive',
+      focusAreas: ['Enterprise SaaS', 'AI'],
+      experienceLevel: 'Medium (10–25 deals)'
+    }
+  ],
+  countries: [
+    { code: 'AU', name: 'Australia', isActive: true },
+    { code: 'CA', name: 'Canada', isActive: true },
+    { code: 'DE', name: 'Germany', isActive: false },
+    { code: 'IN', name: 'India', isActive: true },
+    { code: 'SG', name: 'Singapore', isActive: true },
+    { code: 'GB', name: 'United Kingdom', isActive: true },
+    { code: 'US', name: 'United States', isActive: true }
+  ],
+  approvals: [
+    { userId: 'apr-1', displayName: 'Rohan Mehta', email: 'rohan@meridiancap.com', isAccredited: true, status: 'PENDING' },
+    { userId: 'apr-2', displayName: 'Sarah Jenkins', email: 'sarah@oakventures.io', isAccredited: true, status: 'APPROVED' }
+  ],
+  chatMessages: [
+    {
+      id: 'msg-1',
+      roomId: 'aura-health-interested',
+      senderName: 'Sekhar Medisetti (Lead)',
+      body: 'Welcome to the AuraHealth AI Q&A room! Happy to share pilot retention insights.',
+      sentAt: new Date().toISOString()
+    }
+  ],
   users: [],
   wave1SentDeals: new Set(),
   wave2SentDeals: new Set()

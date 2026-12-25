@@ -28,6 +28,18 @@ export default function HomePage() {
           Browse Deals →
         </Link>
         <Link
+          href="/portfolio"
+          className="px-5 py-2.5 rounded-lg border border-zinc-700 text-sm text-zinc-200 hover:border-zinc-500 transition"
+        >
+          Portfolio
+        </Link>
+        <Link
+          href="/founder"
+          className="px-5 py-2.5 rounded-lg border border-zinc-700 text-sm text-zinc-200 hover:border-zinc-500 transition"
+        >
+          Founder Hub
+        </Link>
+        <Link
           href="/onboarding"
           className="px-5 py-2.5 rounded-lg border border-zinc-700 text-sm text-zinc-200 hover:border-zinc-500 transition"
         >

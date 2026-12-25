@@ -100,6 +100,52 @@ export interface EmailCampaign {
   wave2SentAt?: string;
 }
 
+export interface PortfolioInvestment {
+  id: string;
+  year: number;
+  startupName: string;
+  fundingStage: string;
+  amountInvestedUsd: number;
+  equityOwnedPct: number;
+  status: 'ACTIVE' | 'EXIT' | 'SHUTDOWN';
+  currentRound?: string;
+  irrPct: number;
+  multipleX: number;
+  latestReportLabel: string;
+}
+
+export interface FounderDiscoveredInvestor {
+  userId: string;
+  displayName: string;
+  city: string;
+  profession: string;
+  focusAreas: string[];
+  experienceLevel: string;
+  // Privacy rule: fullAddress, email, and phone are NEVER exposed here.
+}
+
+export interface MasterCountry {
+  code: string;
+  name: string;
+  isActive: boolean;
+}
+
+export interface AdminInvestorApproval {
+  userId: string;
+  displayName: string;
+  email: string;
+  isAccredited: boolean;
+  status: 'PENDING' | 'APPROVED' | 'REJECTED';
+}
+
+export interface ChatMessage {
+  id: string;
+  roomId: string;
+  senderName: string;
+  body: string;
+  sentAt: string;
+}
+
 export function computeAnnualPremiumPrice(
   monthlyPriceUsd: number,
   annualFreeMonths = 2
