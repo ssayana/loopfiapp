@@ -22,10 +22,16 @@ export default function HomePage() {
 
       <div className="flex flex-wrap gap-3">
         <Link
-          href="/onboarding"
+          href="/deals"
           className="px-5 py-2.5 rounded-lg bg-white text-black text-sm font-semibold hover:bg-zinc-200 transition"
         >
-          Launch Onboarding →
+          Browse Deals →
+        </Link>
+        <Link
+          href="/onboarding"
+          className="px-5 py-2.5 rounded-lg border border-zinc-700 text-sm text-zinc-200 hover:border-zinc-500 transition"
+        >
+          Onboarding
         </Link>
         <Link
           href="/copilot"

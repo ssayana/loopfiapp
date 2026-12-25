@@ -47,6 +47,37 @@ export interface DealSummary {
   userEngagement?: DealEngagementStatus | null;
 }
 
+export interface DealTeamMember {
+  name: string;
+  role: string;
+  intro?: string;
+  linkedinUrl?: string;
+}
+
+export interface DealDetail extends DealSummary {
+  city?: string;
+  country?: string;
+  revenueStatus?: string;
+  websiteUrl?: string;
+  linkedinUrl?: string;
+  mission?: string;
+  vision?: string;
+  usp?: string;
+  patents?: string; // omitted from UI when empty
+  preMoneyValuationUsd?: number;
+  postMoneyValuationUsd?: number;
+  equityDilutionPct?: number;
+  founderCapitalInfusedUsd?: number;
+  foundingTeam: DealTeamMember[];
+  advisors: DealTeamMember[];
+  keyMetrics: Array<{ label: string; value: string }>;
+  pitchDeckUrl?: string;
+  pitchVideoUrl?: string;
+  financialPlanUrl?: string;
+  capTableUrl?: string;
+  dueDiligenceSummary?: string;
+}
+
 export interface InvestorRosterEntry {
   userId: string;
   displayName: string;

@@ -1,6 +1,8 @@
 import crypto from 'node:crypto';
 import type {
-  DealSummary,
+  DealDetail,
+  DealEngagementStatus,
+  InvestorRosterEntry,
   PlatformSettings,
   ProfileVisibility,
   SubscriptionTier,
@@ -63,7 +65,8 @@ export const POSTAL_DIRECTORY: Record<string, { city: string; state: string; cou
 
 export const store: {
   settings: PlatformSettings;
-  deals: DealSummary[];
+  deals: DealDetail[];
+  rosters: Record<string, Array<InvestorRosterEntry & { status: DealEngagementStatus }>>;
   users: StoredUser[];
   wave1SentDeals: Set<string>;
   wave2SentDeals: Set<string>;
@@ -86,9 +89,16 @@ export const store: {
       yearStarted: 2022,
       sector: 'HealthTech',
       subSector: 'Early Cancer Detection AI',
+      city: 'Atlanta',
+      country: 'USA',
+      revenueStatus: 'Steady Revenue',
+      websiteUrl: 'https://aurahealth.example',
+      linkedinUrl: 'https://linkedin.com/company/aurahealth-ai',
       plannedCloseDate: '2027-03-15',
       shortDescription:
         'Early cancer detection AI platform backed by serial healthcare founders and strategic angels.',
+      mission: 'Make early oncology screening fast, affordable, and accessible in every clinic.',
+      usp: '94% sensitivity across 3 hospital pilot cohorts with 4x lower inference cost.',
       askUsd: 500000,
       committedUsd: 375000,
       committedCount: 14,
@@ -98,10 +108,32 @@ export const store: {
         'Strong clinical pilot retention (94%) and capital-efficient AI inference unit economics.',
       instrument: 'SAFE',
       roundCategory: 'Seed',
+      preMoneyValuationUsd: 4500000,
+      postMoneyValuationUsd: 5000000,
+      equityDilutionPct: 10,
+      founderCapitalInfusedUsd: 150000,
       leadCarryPct: 2,
       exitCarryPct: 12,
       minCommitmentUsd: 15000,
-      status: 'LIVE'
+      status: 'LIVE',
+      foundingTeam: [
+        { name: 'Dr. Maya Patel', role: 'CEO & Co-Founder', linkedinUrl: 'https://linkedin.com' },
+        { name: 'Arun Krishnan', role: 'CTO & Co-Founder', linkedinUrl: 'https://linkedin.com' }
+      ],
+      advisors: [
+        { name: 'Dr. Robert Lin', role: 'Oncology Advisor', intro: 'Former Emory Lab Director' }
+      ],
+      keyMetrics: [
+        { label: 'MRR', value: '$28k' },
+        { label: 'MoM Growth', value: '18%' },
+        { label: 'Gross Margin', value: '78%' },
+        { label: 'Monthly Expenses', value: '$42k' }
+      ],
+      pitchDeckUrl: 'https://loopfi.vc/decks/aura-health-pitch.pdf',
+      pitchVideoUrl: 'https://loopfi.vc/videos/aura-health-demo.mp4',
+      financialPlanUrl: 'https://loopfi.vc/docs/aura-health-financials.xlsx',
+      capTableUrl: 'https://loopfi.vc/docs/aura-health-captable.pdf',
+      dueDiligenceSummary: 'Legal IP review clean; FDA Class II pre-sub scheduled for Q3. Risk Rating: A-.'
     },
     {
       id: 'finpulse-labs',
@@ -109,9 +141,14 @@ export const store: {
       logoText: 'FP',
       yearStarted: 2021,
       sector: 'Enterprise SaaS',
+      city: 'Dallas',
+      country: 'USA',
+      revenueStatus: 'Steady Revenue',
+      websiteUrl: 'https://finpulse.example',
       plannedCloseDate: '2027-04-02',
       shortDescription:
         'Automated treasury and cash-flow intelligence for B2B SMBs with $42k MRR.',
+      usp: 'Real-time multi-bank reconciliation and AI cash-runway alerts in under 5 minutes.',
       askUsd: 750000,
       committedUsd: 420000,
       committedCount: 11,
@@ -120,10 +157,24 @@ export const store: {
       leadThesisMemo: 'Fast payback period (<6 mo) and expanding mid-market pipeline.',
       instrument: 'SAFE',
       roundCategory: 'Seed',
+      preMoneyValuationUsd: 6000000,
+      postMoneyValuationUsd: 6750000,
+      equityDilutionPct: 11.1,
       leadCarryPct: 2,
       exitCarryPct: 12,
       minCommitmentUsd: 10000,
-      status: 'LIVE'
+      status: 'LIVE',
+      foundingTeam: [
+        { name: 'Elena Gomez', role: 'CEO & Founder', linkedinUrl: 'https://linkedin.com' }
+      ],
+      advisors: [],
+      keyMetrics: [
+        { label: 'MRR', value: '$42k' },
+        { label: 'CAC Payback', value: '5.2 mo' },
+        { label: 'Monthly Expenses', value: '$55k' }
+      ],
+      pitchDeckUrl: 'https://loopfi.vc/decks/finpulse-pitch.pdf',
+      dueDiligenceSummary: 'SOC2 Type I complete; strong cohort retention (112% NRR). Risk Rating: B+.'
     },
     {
       id: 'voltgrid-climate',
@@ -131,9 +182,13 @@ export const store: {
       logoText: 'VG',
       yearStarted: 2023,
       sector: 'ClimateTech',
+      city: 'Boston',
+      country: 'USA',
+      revenueStatus: 'Pre-Revenue',
       plannedCloseDate: '2027-05-10',
       shortDescription:
         'AI battery optimization cutting commercial microgrid peak energy costs by 28%.',
+      usp: 'Hardware-agnostic dispatch engine integrating with existing BMS deployments.',
       askUsd: 600000,
       committedUsd: 310000,
       committedCount: 9,
@@ -145,9 +200,58 @@ export const store: {
       leadCarryPct: 2,
       exitCarryPct: 12,
       minCommitmentUsd: 10000,
-      status: 'LIVE'
+      status: 'LIVE',
+      foundingTeam: [
+        { name: 'Marcus Hale', role: 'CEO & Co-Founder', linkedinUrl: 'https://linkedin.com' }
+      ],
+      advisors: [],
+      keyMetrics: [
+        { label: 'Paid Pilots', value: '3' },
+        { label: 'Monthly Expenses', value: '$29k' }
+      ],
+      pitchDeckUrl: 'https://loopfi.vc/decks/voltgrid-pitch.pdf',
+      dueDiligenceSummary: 'Early commercialization stage; utility interconnection approvals pending. Risk Rating: B.'
+    },
+    {
+      id: 'medgrid-bio',
+      startupName: 'MedGrid Bio',
+      logoText: 'MG',
+      yearStarted: 2020,
+      sector: 'HealthTech',
+      city: 'San Francisco',
+      country: 'USA',
+      revenueStatus: 'Steady Revenue',
+      plannedCloseDate: '2026-01-14',
+      shortDescription:
+        'Point-of-care diagnostics reducing cardiac lab turnaround from 48h to 12 minutes.',
+      askUsd: 300000,
+      committedUsd: 300000,
+      committedCount: 18,
+      interestedCount: 62,
+      leadInvestorName: 'Bridgeway VC',
+      leadThesisMemo: 'Oversubscribed seed round with FDA clearance milestone achieved.',
+      instrument: 'CCPS',
+      roundCategory: 'Pre-Seed',
+      leadCarryPct: 2,
+      exitCarryPct: 12,
+      status: 'CLOSED',
+      foundingTeam: [
+        { name: 'Dr. Nina Rao', role: 'CEO & Founder', linkedinUrl: 'https://linkedin.com' }
+      ],
+      advisors: [],
+      keyMetrics: [{ label: 'Clinics Live', value: '24' }],
+      pitchDeckUrl: 'https://loopfi.vc/decks/medgrid-pitch.pdf',
+      dueDiligenceSummary: 'Round closed Jan 2026. Quarterly updates routed to participating investors only.'
     }
   ],
+  rosters: {
+    'aura-health': [
+      { userId: 'inv-1', displayName: 'Sekhar Medisetti', visibility: 'FULL', roleTitle: 'Lead Angel • PE', focusAreas: ['HealthTech', 'AI'], committedAmountUsd: 50000, status: 'COMMITTED' },
+      { userId: 'inv-2', displayName: 'Priya Nair', visibility: 'NAME_ONLY', roleTitle: 'Surgeon', focusAreas: ['MedTech'], committedAmountUsd: 25000, status: 'COMMITTED' },
+      { userId: 'inv-3', displayName: 'David Chen', visibility: 'FULL', roleTitle: 'VP Engineering', focusAreas: ['Enterprise SaaS', 'AI'], status: 'INTERESTED' },
+      { userId: 'inv-4', displayName: 'Ananya Rao', visibility: 'NAME_ONLY', roleTitle: 'Managing Partner', focusAreas: ['ClimateTech'], status: 'INTERESTED' }
+    ]
+  },
   users: [],
   wave1SentDeals: new Set(),
   wave2SentDeals: new Set()
