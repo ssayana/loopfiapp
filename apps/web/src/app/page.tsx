@@ -52,6 +52,12 @@ export default function HomePage() {
           LoopFI Copilot (Phase 1)
         </Link>
         <Link
+          href="/pricing"
+          className="px-5 py-2.5 rounded-lg border border-zinc-700 text-sm text-zinc-200 hover:border-zinc-500 transition"
+        >
+          Pricing
+        </Link>
+        <Link
           href="/admin"
           className="px-5 py-2.5 rounded-lg border border-zinc-700 text-sm text-zinc-200 hover:border-zinc-500 transition"
         >
