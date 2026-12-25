@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "LoopFI",
+    "slug": "loopfi-app",
+    "scheme": "loopfi",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "bundleIdentifier": "vc.loopfi.app",
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSFaceIDUsageDescription": "Use Face ID for fast, secure LoopFI login."
+      }
+    },
+    "android": {
+      "package": "vc.loopfi.app"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-local-authentication"
+    ],
+    "extra": {
+      "companyName": "LoopFI Innovation Lab Inc",
+      "enableKyc": false,
+      "apiBaseUrl": "https://app.loopfi.vc"
+    }
+  }
+}

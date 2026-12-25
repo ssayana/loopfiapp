@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+.pnp/
+
+# Builds
+.next/
+dist/
+build/
+.expo/
+.turbo/
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# OS / Editor
+.DS_Store
+*.log

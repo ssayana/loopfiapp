@@ -1,0 +1,78 @@
+export type UserRole =
+  | 'INVESTOR'
+  | 'FOUNDER'
+  | 'CO_FOUNDER'
+  | 'COMPANY_OWNER'
+  | 'ADMIN';
+
+export type SubscriptionTier = 'BASIC' | 'PREMIUM';
+export type PaymentProviderType = 'PAYVELA' | 'STRIPE';
+export type ProfileVisibility = 'FULL' | 'NAME_ONLY';
+export type DealEngagementStatus = 'INTERESTED' | 'COMMITTED' | 'WITHDRAWN';
+export type SectorFocus = 'Enterprise SaaS' | 'HealthTech' | 'ClimateTech';
+
+export interface PlatformSettings {
+  id: string;
+  defaultLeadCarryPct: number;        // Default: 2.0
+  defaultExitCarryPct: number;        // Default: 12.0
+  premiumMonthlyPriceUsd: number;     // Default: 19.99
+  annualFreeMonths: number;           // Default: 2 ($199.90/yr)
+  primaryPaymentProvider: PaymentProviderType;
+  enableKyc: boolean;                 // Locked false per scope
+  updatedAt: string;
+  updatedByAdminId?: string;
+}
+
+export interface DealSummary {
+  id: string;
+  startupName: string;
+  logoText: string;
+  yearStarted: number;
+  sector: SectorFocus | string;
+  subSector?: string;
+  plannedCloseDate: string;
+  shortDescription: string;
+  askUsd: number;
+  committedUsd: number;
+  committedCount: number;
+  interestedCount: number;
+  leadInvestorName: string;
+  leadThesisMemo: string;
+  instrument: 'SAFE' | 'CCPS' | 'CONVERTIBLE_NOTE';
+  roundCategory: string;
+  leadCarryPct: number;
+  exitCarryPct: number;
+  minCommitmentUsd?: number;
+  status: 'LIVE' | 'CLOSED';
+  userEngagement?: DealEngagementStatus | null;
+}
+
+export interface InvestorRosterEntry {
+  userId: string;
+  displayName: string;
+  visibility: ProfileVisibility;
+  roleTitle?: string;
+  focusAreas?: string[];
+  committedAmountUsd?: number;
+}
+
+export interface EmailCampaign {
+  id: string;
+  dealId: string;
+  subject: string;
+  status: 'DRAFT' | 'WAVE1_SENT' | 'COMPLETED';
+  wave1Count: number;
+  wave2Count: number;
+  skippedDuplicateCount: number;
+  wave1SentAt?: string;
+  wave2ScheduledAt?: string;
+  wave2SentAt?: string;
+}
+
+export function computeAnnualPremiumPrice(
+  monthlyPriceUsd: number,
+  annualFreeMonths = 2
+): number {
+  const paidMonths = Math.max(1, 12 - annualFreeMonths);
+  return Number((monthlyPriceUsd * paidMonths).toFixed(2));
+}
