@@ -1,6 +1,7 @@
 {
   "name": "loopfi-app",
   "private": true,
+  "packageManager": "npm@12.2.3",
   "workspaces": [
     "apps/*",
     "packages/*"
