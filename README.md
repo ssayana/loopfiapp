@@ -41,7 +41,7 @@ LoopFIApp/
 - **Web & Admin API**: Vercel (reuse existing `loopfi.vc` account → `app.loopfi.vc` / `admin.loopfi.vc`)
 - **Database**: Supabase or Neon free-tier PostgreSQL
 - **Storage**: Cloudflare R2 (10 GB free, zero egress)
-- **Email & Wave Blasts**: AWS SES (`$0.10` per 1,000 emails)
+- **Email & Wave Blasts**: **Zoho Workplace SMTP** (`$0` extra, existing account) for transactional & early blasts; switchable to **AWS SES** (`$0.10` per 1,000 emails) for large Wave 1/Wave 2 blasts
 - **Mobile Builds & OTA**: Expo EAS free tier
 - **Payments**: PayVela (`https://apidocs.payvela.com/`) primary, Stripe fallback
 - **E-Sign**: Documenso (Community Edition Docker container or free cloud tier)
