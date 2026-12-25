@@ -78,9 +78,9 @@ export default function OnboardingScreen() {
         <Pressable
           disabled={!consented}
           style={[styles.primaryBtn, !consented && { opacity: 0.45 }]}
-          onPress={() => router.replace('/(tabs)/deals')}
+          onPress={() => router.replace('/setup')}
         >
-          <Text style={styles.primaryText}>Continue to Deals →</Text>
+          <Text style={styles.primaryText}>Continue to Account Setup →</Text>
         </Pressable>
       </View>
     );
@@ -93,14 +93,20 @@ export default function OnboardingScreen() {
       <Pressable style={styles.primaryBtn} onPress={() => setStep('gate')}>
         <Text style={styles.primaryText}>I am an Investor</Text>
       </Pressable>
-      <Pressable style={styles.secondaryBtn} onPress={() => router.replace('/(tabs)/deals')}>
+      <Pressable style={styles.secondaryBtn} onPress={() => router.replace('/setup')}>
         <Text style={styles.secondaryText}>I am a Founder</Text>
       </Pressable>
       <View style={styles.row}>
-        <Pressable style={[styles.secondaryBtn, { flex: 1 }]}>
+        <Pressable
+          style={[styles.secondaryBtn, { flex: 1 }]}
+          onPress={() => Alert.alert('Google OAuth', 'Connect GOOGLE_CLIENT_ID in .env.local to launch native Google sign-in.')}
+        >
           <Text style={styles.secondaryText}>Google OAuth</Text>
         </Pressable>
-        <Pressable style={[styles.secondaryBtn, { flex: 1 }]}>
+        <Pressable
+          style={[styles.secondaryBtn, { flex: 1 }]}
+          onPress={() => Alert.alert('LinkedIn OAuth', 'Connect LINKEDIN_CLIENT_ID in .env.local to launch LinkedIn sign-in.')}
+        >
           <Text style={styles.secondaryText}>LinkedIn OAuth</Text>
         </Pressable>
       </View>

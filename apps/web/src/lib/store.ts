@@ -1,4 +1,60 @@
-import type { DealSummary, PlatformSettings } from '@loopfi/shared-types';
+import crypto from 'node:crypto';
+import type {
+  DealSummary,
+  PlatformSettings,
+  ProfileVisibility,
+  SubscriptionTier,
+  UserRole
+} from '@loopfi/shared-types';
+
+export interface StoredUser {
+  id: string;
+  username: string;
+  email?: string;
+  phone?: string;
+  passwordHash?: string;
+  oauthProvider?: 'google' | 'linkedin';
+  emailVerified: boolean;
+  phoneVerified: boolean;
+  firstName: string;
+  lastName: string;
+  roles: UserRole[];
+  isAccredited: boolean;
+  accreditedAttestedAt?: string;
+  termsAcceptedAt?: string;
+  subscriptionTier: SubscriptionTier;
+  profileVisibility: ProfileVisibility;
+  biometricsEnabled: boolean;
+  bioCompleted: boolean;
+  bio?: Record<string, unknown>;
+  createdAt: string;
+}
+
+export function hashPassword(password: string): string {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const derived = crypto.scryptSync(password, salt, 64).toString('hex');
+  return `scrypt:${salt}:${derived}`;
+}
+
+export function verifyPassword(password: string, storedHash?: string): boolean {
+  if (!storedHash || !storedHash.startsWith('scrypt:')) return false;
+  const [, salt, originalHex] = storedHash.split(':');
+  if (!salt || !originalHex) return false;
+  const derived = crypto.scryptSync(password, salt, 64);
+  const original = Buffer.from(originalHex, 'hex');
+  if (derived.length !== original.length) return false;
+  return crypto.timingSafeEqual(derived, original);
+}
+
+export const POSTAL_DIRECTORY: Record<string, { city: string; state: string; countryCode: string }> = {
+  '30301': { city: 'Atlanta', state: 'GA', countryCode: 'US' },
+  '10001': { city: 'New York', state: 'NY', countryCode: 'US' },
+  '94105': { city: 'San Francisco', state: 'CA', countryCode: 'US' },
+  '75201': { city: 'Dallas', state: 'TX', countryCode: 'US' },
+  '02110': { city: 'Boston', state: 'MA', countryCode: 'US' },
+  '500081': { city: 'Hyderabad', state: 'TS', countryCode: 'IN' },
+  '560001': { city: 'Bengaluru', state: 'KA', countryCode: 'IN' }
+};
 
 /**
  * Early-stage in-memory repository matching packages/db/schema.sql.
@@ -8,6 +64,7 @@ import type { DealSummary, PlatformSettings } from '@loopfi/shared-types';
 export const store: {
   settings: PlatformSettings;
   deals: DealSummary[];
+  users: StoredUser[];
   wave1SentDeals: Set<string>;
   wave2SentDeals: Set<string>;
 } = {
@@ -91,6 +148,7 @@ export const store: {
       status: 'LIVE'
     }
   ],
+  users: [],
   wave1SentDeals: new Set(),
   wave2SentDeals: new Set()
 };

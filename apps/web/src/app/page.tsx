@@ -22,17 +22,23 @@ export default function HomePage() {
 
       <div className="flex flex-wrap gap-3">
         <Link
-          href="/admin"
+          href="/onboarding"
           className="px-5 py-2.5 rounded-lg bg-white text-black text-sm font-semibold hover:bg-zinc-200 transition"
         >
-          Open Admin Console →
+          Launch Onboarding →
         </Link>
-        <a
-          href="/api/deals"
+        <Link
+          href="/copilot"
           className="px-5 py-2.5 rounded-lg border border-zinc-700 text-sm text-zinc-200 hover:border-zinc-500 transition"
         >
-          View Deals API
-        </a>
+          LoopFI Copilot (Phase 1)
+        </Link>
+        <Link
+          href="/admin"
+          className="px-5 py-2.5 rounded-lg border border-zinc-700 text-sm text-zinc-200 hover:border-zinc-500 transition"
+        >
+          Admin Console
+        </Link>
       </div>
     </main>
   );
