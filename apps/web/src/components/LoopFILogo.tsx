@@ -36,9 +36,9 @@ export function LoopFILogo({
         {/* first o */}
         <circle cx="66" cy="36" r="19" fill={fill} />
         <circle cx="66" cy="36" r="8.5" fill={rocketFill} />
-        {/* second o with rocket inside */}
+        {/* second o with rocket launching up-right */}
         <circle cx="110" cy="36" r="19" fill={fill} />
-        <g transform="translate(99,24) rotate(-32 11 12)">
+        <g transform="translate(99,24) rotate(38 11 12)">
           <path
             d="M11 1C15.5 5 17 11 17 17H5C5 11 6.5 5 11 1Z"
             fill={rocketFill}
