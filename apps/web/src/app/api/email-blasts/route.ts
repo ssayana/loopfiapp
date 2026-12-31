@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
+import { requireAdminSession } from '@/lib/auth';
 import { store } from '@/lib/store';
 
 const BlastRequestSchema = z.object({
@@ -8,12 +9,18 @@ const BlastRequestSchema = z.object({
 });
 
 /**
- * Deduplicated Wave-Based Priority Email Blast endpoint (AWS SES — $0.10/1k emails).
+ * Deduplicated Wave-Based Priority Email Blast endpoint (Zoho Workplace SMTP / AWS SES).
  * Wave 1: Active PREMIUM subscribers + Existing portfolio investors.
  * Wave 2: Remaining accredited BASIC/new investors NOT already emailed in Wave 1.
  */
 export async function POST(req: Request) {
-  // TODO: enforce ADMIN role check via session middleware
+  const session = await requireAdminSession();
+  if (!session) {
+    return NextResponse.json(
+      { error: 'Super-user access required (ADMIN, FOUNDER, or COMPANY_OWNER).' },
+      { status: 403 }
+    );
+  }
   const body = await req.json();
   const parsed = BlastRequestSchema.safeParse(body);
   if (!parsed.success) {

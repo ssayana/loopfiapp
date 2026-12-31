@@ -337,7 +337,42 @@ export const store: {
       sentAt: new Date().toISOString()
     }
   ],
-  users: [],
+  users: [
+    {
+      id: 'super-founder-1',
+      username: 'founder',
+      email: 'founder@loopfi.vc',
+      passwordHash: hashPassword('LoopFI@2026!'),
+      emailVerified: true,
+      phoneVerified: true,
+      firstName: 'LoopFI',
+      lastName: 'Founder',
+      roles: ['FOUNDER', 'COMPANY_OWNER', 'ADMIN'],
+      isAccredited: true,
+      subscriptionTier: 'PREMIUM',
+      profileVisibility: 'FULL',
+      biometricsEnabled: false,
+      bioCompleted: true,
+      createdAt: '2026-12-01T00:00:00.000Z'
+    },
+    {
+      id: 'demo-investor-1',
+      username: 'investor',
+      email: 'investor@loopfi.vc',
+      passwordHash: hashPassword('LoopFI@2026!'),
+      emailVerified: true,
+      phoneVerified: false,
+      firstName: 'Demo',
+      lastName: 'Investor',
+      roles: ['INVESTOR'],
+      isAccredited: true,
+      subscriptionTier: 'BASIC',
+      profileVisibility: 'FULL',
+      biometricsEnabled: false,
+      bioCompleted: true,
+      createdAt: '2026-12-01T00:00:00.000Z'
+    }
+  ],
   wave1SentDeals: new Set(),
   wave2SentDeals: new Set()
 };

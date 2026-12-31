@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
 import { LoginSchema } from '@loopfi/sdui-schema';
+import { isAdminOrSuperUser } from '@loopfi/shared-types';
+import { SESSION_COOKIE_NAME, signSession } from '@/lib/auth';
 import { store, verifyPassword } from '@/lib/store';
 
 export async function POST(req: Request) {
@@ -18,12 +20,25 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Invalid credentials.' }, { status: 401 });
   }
 
-  const { passwordHash: _redacted, ...safeUser } = user;
-  const landingRoute = user.roles.includes('ADMIN')
-    ? '/admin'
-    : user.roles.includes('FOUNDER')
-      ? '/founder'
-      : '/deals';
+  const isAdminEligible = isAdminOrSuperUser(user.roles);
+  const token = signSession({
+    userId: user.id,
+    email: user.email,
+    firstName: user.firstName,
+    lastName: user.lastName,
+    roles: user.roles
+  });
 
-  return NextResponse.json({ user: safeUser, landingRoute });
+  const { passwordHash: _redacted, ...safeUser } = user;
+  const landingRoute = isAdminEligible ? '/admin' : '/deals';
+
+  const res = NextResponse.json({ user: safeUser, isAdminEligible, landingRoute });
+  res.cookies.set(SESSION_COOKIE_NAME, token, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+    path: '/',
+    maxAge: 60 * 60 * 24
+  });
+  return res;
 }

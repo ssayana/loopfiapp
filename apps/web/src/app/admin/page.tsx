@@ -9,6 +9,12 @@ import type {
 import type { CopilotCard } from '@loopfi/sdui-schema';
 
 export default function AdminConsolePage() {
+  const [authChecked, setAuthChecked] = useState(false);
+  const [isAuthorized, setIsAuthorized] = useState(false);
+  const [sessionRoles, setSessionRoles] = useState<string[]>([]);
+  const [loginId, setLoginId] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
+  const [loginError, setLoginError] = useState('');
   const [leadCarry, setLeadCarry] = useState(2);
   const [exitCarry, setExitCarry] = useState(12);
   const [premiumPrice, setPremiumPrice] = useState(19.99);
@@ -24,6 +30,41 @@ export default function AdminConsolePage() {
   const [copilotCard, setCopilotCard] = useState<CopilotCard | null>(null);
   const [copilotUpsell, setCopilotUpsell] = useState<CopilotCard | null>(null);
 
+  async function checkSession() {
+    try {
+      const res = await fetch('/api/auth/me', { cache: 'no-store' });
+      const data = await res.json();
+      setIsAuthorized(Boolean(data.isAdminEligible));
+      setSessionRoles(data.user?.roles ?? []);
+    } catch {
+      setIsAuthorized(false);
+    } finally {
+      setAuthChecked(true);
+    }
+  }
+
+  async function handleAdminSignIn(e: React.FormEvent) {
+    e.preventDefault();
+    setLoginError('');
+    const res = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ identifier: loginId, password: loginPassword })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      setLoginError(data.error ?? 'Invalid credentials.');
+      return;
+    }
+    if (!data.isAdminEligible) {
+      setLoginError('Signed in, but this account does not have Founder / Admin privileges.');
+      setSessionRoles(data.user?.roles ?? []);
+      return;
+    }
+    setIsAuthorized(true);
+    setSessionRoles(data.user?.roles ?? []);
+  }
+
   async function runCopilot(intent: 'compare_deals' | 'draft_founder_update') {
     const res = await fetch('/api/copilot', {
       method: 'POST',
@@ -36,6 +77,11 @@ export default function AdminConsolePage() {
   }
 
   useEffect(() => {
+    checkSession();
+  }, []);
+
+  useEffect(() => {
+    if (!isAuthorized) return;
     fetch('/api/settings')
       .then((r) => r.json())
       .then((d) => {
@@ -47,19 +93,20 @@ export default function AdminConsolePage() {
       .catch(() => {});
 
     fetch('/api/admin/approvals')
-      .then((r) => r.json())
+      .then((r) => (r.ok ? r.json() : { approvals: [] }))
       .then((d) => setApprovals(d.approvals ?? []))
       .catch(() => {});
-  }, []);
+  }, [isAuthorized]);
 
   useEffect(() => {
+    if (!isAuthorized) return;
     const params = new URLSearchParams();
     if (countryQuery) params.set('q', countryQuery);
     fetch(`/api/admin/masters/countries?${params.toString()}`)
       .then((r) => r.json())
       .then((d) => setCountries(d.countries ?? []))
       .catch(() => {});
-  }, [countryQuery]);
+  }, [countryQuery, isAuthorized]);
 
   async function toggleCountry(code: string, isActive: boolean) {
     const res = await fetch('/api/admin/masters/countries', {
@@ -114,13 +161,90 @@ export default function AdminConsolePage() {
     }
   }
 
+  if (!authChecked) {
+    return (
+      <main className="max-w-md mx-auto px-6 py-16 text-center text-sm text-slate-500">
+        Checking super-user permissions...
+      </main>
+    );
+  }
+
+  if (!isAuthorized) {
+    return (
+      <main className="max-w-md mx-auto px-6 py-14 space-y-5">
+        <div className="rounded-2xl border border-loopfi-border bg-white p-6 shadow-sm space-y-4">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wide text-loopfi-blue">
+              Restricted Access
+            </p>
+            <h1 className="text-xl font-bold text-slate-900">
+              Super-User / Founder Access Required
+            </h1>
+            <p className="text-xs text-slate-600 mt-1">
+              Admin Console &amp; Copilot are enabled only for{' '}
+              <strong>FOUNDER</strong>, <strong>COMPANY_OWNER</strong>, and{' '}
+              <strong>ADMIN</strong> accounts.
+            </p>
+          </div>
+          <form onSubmit={handleAdminSignIn} className="space-y-3 text-sm">
+            <input
+              type="text"
+              required
+              value={loginId}
+              onChange={(e) => setLoginId(e.target.value)}
+              placeholder="founder@loopfi.vc"
+              className="w-full rounded-lg bg-loopfi-ice border border-loopfi-border px-3 py-2"
+            />
+            <input
+              type="password"
+              required
+              value={loginPassword}
+              onChange={(e) => setLoginPassword(e.target.value)}
+              placeholder="Password"
+              className="w-full rounded-lg bg-loopfi-ice border border-loopfi-border px-3 py-2"
+            />
+            {loginError && <p className="text-xs text-rose-600 font-medium">{loginError}</p>}
+            <button
+              type="submit"
+              className="w-full py-2.5 rounded-full bg-loopfi-blue text-white font-semibold hover:bg-loopfi-deep"
+            >
+              Sign In as Super User →
+            </button>
+          </form>
+          <div className="rounded-xl bg-loopfi-ice border border-loopfi-border p-3 text-xs text-slate-600 space-y-1">
+            <div>
+              <strong>Demo Founder (Super User):</strong> <code>founder@loopfi.vc</code> /{' '}
+              <code>LoopFI@2026!</code>
+            </div>
+            <div>
+              <strong>Demo Investor (Blocked):</strong> <code>investor@loopfi.vc</code> /{' '}
+              <code>LoopFI@2026!</code>
+            </div>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
   return (
     <main className="max-w-6xl mx-auto px-6 py-10 space-y-8">
-      <header className="border-b border-loopfi-border pb-4">
-        <p className="text-xs font-semibold uppercase tracking-wide text-loopfi-blue">
-          LoopFI Innovation Lab Inc / Admin Console
-        </p>
-        <h1 className="text-2xl font-bold text-slate-900">Platform Settings, Blasts & Masters</h1>
+      <header className="border-b border-loopfi-border pb-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wide text-loopfi-blue">
+            LoopFI Innovation Lab Inc / Admin Console
+          </p>
+          <h1 className="text-2xl font-bold text-slate-900">Platform Settings, Blasts & Masters</h1>
+        </div>
+        <div className="flex flex-wrap gap-1.5 text-xs">
+          {sessionRoles.map((r) => (
+            <span
+              key={r}
+              className="px-2.5 py-1 rounded-full bg-loopfi-ice border border-loopfi-border font-semibold text-loopfi-navy"
+            >
+              {r}
+            </span>
+          ))}
+        </div>
       </header>
 
       <section className="rounded-2xl border border-loopfi-border bg-white p-6 shadow-sm space-y-4">

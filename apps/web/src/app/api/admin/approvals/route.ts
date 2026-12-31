@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
+import { requireAdminSession } from '@/lib/auth';
 import { store } from '@/lib/store';
 
 const ApprovalSchema = z.object({
@@ -12,11 +13,24 @@ const ApprovalSchema = z.object({
  * Select Investor, View, Approve workflow).
  */
 export async function GET() {
+  const session = await requireAdminSession();
+  if (!session) {
+    return NextResponse.json(
+      { error: 'Super-user access required (ADMIN, FOUNDER, or COMPANY_OWNER).' },
+      { status: 403 }
+    );
+  }
   return NextResponse.json({ approvals: store.approvals });
 }
 
 export async function PATCH(req: Request) {
-  // TODO: enforce ADMIN role check via session middleware
+  const session = await requireAdminSession();
+  if (!session) {
+    return NextResponse.json(
+      { error: 'Super-user access required (ADMIN, FOUNDER, or COMPANY_OWNER).' },
+      { status: 403 }
+    );
+  }
   const body = await req.json();
   const parsed = ApprovalSchema.safeParse(body);
   if (!parsed.success) {

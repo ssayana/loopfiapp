@@ -1,19 +1,49 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { LoopFILogo } from './LoopFILogo';
 
-const NAV_LINKS = [
+const BASE_LINKS = [
   { href: '/deals', label: 'Deals' },
   { href: '/portfolio', label: 'Portfolio' },
   { href: '/founder', label: 'Founder' },
-  { href: '/pricing', label: 'Pricing' },
-  { href: '/admin', label: 'Admin' }
+  { href: '/pricing', label: 'Pricing' }
 ];
+
+interface MeResponse {
+  authenticated: boolean;
+  isAdminEligible: boolean;
+  user: { firstName: string; roles: string[] } | null;
+}
 
 export function AppHeader() {
   const pathname = usePathname();
+  const router = useRouter();
+  const [me, setMe] = useState<MeResponse>({
+    authenticated: false,
+    isAdminEligible: false,
+    user: null
+  });
+
+  useEffect(() => {
+    fetch('/api/auth/me', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then(setMe)
+      .catch(() => {});
+  }, [pathname]);
+
+  async function logout() {
+    await fetch('/api/auth/logout', { method: 'POST' });
+    setMe({ authenticated: false, isAdminEligible: false, user: null });
+    router.push('/');
+    router.refresh();
+  }
+
+  const navLinks = me.isAdminEligible
+    ? [...BASE_LINKS, { href: '/admin', label: 'Admin' }]
+    : BASE_LINKS;
 
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-loopfi-border">
@@ -23,7 +53,7 @@ export function AppHeader() {
         </Link>
 
         <nav className="flex items-center gap-1 overflow-x-auto whitespace-nowrap text-xs sm:text-sm">
-          {NAV_LINKS.map((item) => {
+          {navLinks.map((item) => {
             const active =
               pathname === item.href ||
               (item.href !== '/' && pathname.startsWith(item.href + '/'));
@@ -43,12 +73,37 @@ export function AppHeader() {
           })}
         </nav>
 
-        <Link
-          href="/onboarding"
-          className="hidden sm:inline-flex shrink-0 px-4 py-1.5 rounded-full bg-loopfi-deep text-white text-xs font-semibold hover:bg-loopfi-navy transition"
-        >
-          Get Started
-        </Link>
+        <div className="hidden sm:flex items-center gap-2 shrink-0 text-xs">
+          {me.authenticated ? (
+            <>
+              <span className="text-slate-600 font-medium">
+                {me.user?.firstName}
+                {me.isAdminEligible ? ' (Super User)' : ''}
+              </span>
+              <button
+                onClick={logout}
+                className="px-3 py-1.5 rounded-full border border-loopfi-border text-slate-700 font-semibold hover:bg-loopfi-ice transition"
+              >
+                Sign Out
+              </button>
+            </>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className="px-3.5 py-1.5 rounded-full border border-loopfi-border text-loopfi-deep font-semibold hover:bg-loopfi-ice transition"
+              >
+                Sign In
+              </Link>
+              <Link
+                href="/onboarding"
+                className="px-4 py-1.5 rounded-full bg-loopfi-deep text-white font-semibold hover:bg-loopfi-navy transition"
+              >
+                Get Started
+              </Link>
+            </>
+          )}
+        </div>
       </div>
     </header>
   );

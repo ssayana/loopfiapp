@@ -5,6 +5,19 @@ export type UserRole =
   | 'COMPANY_OWNER'
   | 'ADMIN';
 
+/**
+ * Super-user roles allowed to access the Admin Console & Copilot tools.
+ */
+export const ADMIN_ELIGIBLE_ROLES: UserRole[] = [
+  'ADMIN',
+  'FOUNDER',
+  'COMPANY_OWNER'
+];
+
+export function isAdminOrSuperUser(roles: UserRole[] = []): boolean {
+  return roles.some((r) => ADMIN_ELIGIBLE_ROLES.includes(r));
+}
+
 export type SubscriptionTier = 'BASIC' | 'PREMIUM';
 export type PaymentProviderType = 'PAYVELA' | 'STRIPE';
 export type ProfileVisibility = 'FULL' | 'NAME_ONLY';
