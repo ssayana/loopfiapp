@@ -17,9 +17,9 @@ export default function HomePage() {
       <section className="relative overflow-hidden bg-gradient-to-b from-white via-loopfi-ice to-loopfi-ice border-b border-loopfi-border">
         <div className="max-w-5xl mx-auto px-6 py-20 text-center space-y-6">
           <div className="flex justify-center">
-            <LoopFILogo size="lg" variant="color" showTagline />
+            <LoopFILogo size="lg" variant="color" />
           </div>
-          <p className="text-lg sm:text-xl text-slate-700 max-w-2xl mx-auto leading-relaxed">
+          <p className="font-display text-lg sm:text-xl font-normal text-slate-800 max-w-2xl mx-auto leading-relaxed">
             Connecting Visionary Founders with Strategic Investors to Build the Future.
           </p>
           <div className="flex flex-wrap justify-center gap-3 pt-2">

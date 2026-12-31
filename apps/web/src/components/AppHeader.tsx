@@ -19,8 +19,8 @@ export function AppHeader() {
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-loopfi-border">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-        <Link href="/" className="shrink-0">
-          <LoopFILogo size="sm" showTagline={false} />
+        <Link href="/" className="shrink-0 flex items-center">
+          <LoopFILogo size="sm" variant="color" />
         </Link>
 
         <nav className="flex items-center gap-1 overflow-x-auto whitespace-nowrap text-xs sm:text-sm">

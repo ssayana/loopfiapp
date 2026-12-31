@@ -1,7 +1,21 @@
 import type { Metadata } from 'next';
+import { Inter, Montserrat } from 'next/font/google';
 import './globals.css';
 import { AppHeader } from '@/components/AppHeader';
 import { LoopFILogo } from '@/components/LoopFILogo';
+
+const inter = Inter({
+  subsets: ['latin'],
+  variable: '--font-inter',
+  display: 'swap'
+});
+
+const montserrat = Montserrat({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700', '800'],
+  variable: '--font-montserrat',
+  display: 'swap'
+});
 
 export const metadata: Metadata = {
   title: 'LoopFI — Unite. Invest. Succeed.',
@@ -11,15 +25,15 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body className="min-h-screen flex flex-col antialiased bg-loopfi-ice text-slate-900">
+    <html lang="en" className={`${inter.variable} ${montserrat.variable}`}>
+      <body className="min-h-screen flex flex-col font-sans antialiased bg-loopfi-ice text-slate-900">
         <AppHeader />
         <div className="flex-1">{children}</div>
         <footer className="bg-loopfi-blue text-white mt-12">
           <div className="max-w-6xl mx-auto px-6 py-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
             <div className="space-y-2">
-              <LoopFILogo variant="white" size="sm" showTagline />
-              <p className="text-xs text-white/85 max-w-sm">
+              <LoopFILogo variant="white" size="md" />
+              <p className="font-display text-xs text-white/90 max-w-sm">
                 Connecting Visionary Founders with Strategic Investors to Build the Future.
               </p>
             </div>
