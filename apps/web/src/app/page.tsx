@@ -36,10 +36,10 @@ export default function HomePage() {
               Get Started
             </Link>
             <Link
-              href="/copilot"
+              href="/admin#copilot"
               className="px-6 py-3 rounded-full bg-loopfi-navy text-white text-sm font-semibold hover:bg-loopfi-deep transition"
             >
-              LoopFI Copilot
+              Admin & Copilot
             </Link>
           </div>
         </div>

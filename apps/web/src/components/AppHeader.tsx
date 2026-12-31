@@ -8,7 +8,6 @@ const NAV_LINKS = [
   { href: '/deals', label: 'Deals' },
   { href: '/portfolio', label: 'Portfolio' },
   { href: '/founder', label: 'Founder' },
-  { href: '/copilot', label: 'Copilot' },
   { href: '/pricing', label: 'Pricing' },
   { href: '/admin', label: 'Admin' }
 ];

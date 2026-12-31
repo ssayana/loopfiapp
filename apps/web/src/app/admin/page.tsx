@@ -6,6 +6,7 @@ import type {
   MasterCountry,
   PaymentProviderType
 } from '@loopfi/shared-types';
+import type { CopilotCard } from '@loopfi/sdui-schema';
 
 export default function AdminConsolePage() {
   const [leadCarry, setLeadCarry] = useState(2);
@@ -19,6 +20,20 @@ export default function AdminConsolePage() {
   const [countryQuery, setCountryQuery] = useState('');
   const [countries, setCountries] = useState<MasterCountry[]>([]);
   const [approvals, setApprovals] = useState<AdminInvestorApproval[]>([]);
+  const [copilotTier, setCopilotTier] = useState<'BASIC' | 'PREMIUM'>('BASIC');
+  const [copilotCard, setCopilotCard] = useState<CopilotCard | null>(null);
+  const [copilotUpsell, setCopilotUpsell] = useState<CopilotCard | null>(null);
+
+  async function runCopilot(intent: 'compare_deals' | 'draft_founder_update') {
+    const res = await fetch('/api/copilot', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ intent, tier: copilotTier })
+    });
+    const data = await res.json();
+    setCopilotCard(data.card ?? null);
+    setCopilotUpsell(data.upsell ?? null);
+  }
 
   useEffect(() => {
     fetch('/api/settings')
@@ -164,6 +179,106 @@ export default function AdminConsolePage() {
           </div>
         </div>
         {blastMsg && <p className="text-xs text-emerald-700 font-semibold">{blastMsg}</p>}
+      </section>
+
+      <section
+        id="copilot"
+        className="rounded-2xl border border-loopfi-blue/40 bg-white p-6 shadow-sm space-y-4 scroll-mt-20"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wide text-loopfi-blue">
+              Agentic UI • Admin Tool
+            </p>
+            <h2 className="text-lg font-bold text-slate-900">LoopFI Copilot</h2>
+          </div>
+          <div className="flex gap-2 text-xs">
+            <button
+              onClick={() => setCopilotTier('BASIC')}
+              className={`px-3.5 py-1.5 rounded-full font-semibold ${
+                copilotTier === 'BASIC'
+                  ? 'bg-loopfi-blue text-white'
+                  : 'bg-loopfi-ice border border-loopfi-border text-slate-600'
+              }`}
+            >
+              Preview Basic (Free)
+            </button>
+            <button
+              onClick={() => setCopilotTier('PREMIUM')}
+              className={`px-3.5 py-1.5 rounded-full font-semibold ${
+                copilotTier === 'PREMIUM'
+                  ? 'bg-loopfi-blue text-white'
+                  : 'bg-loopfi-ice border border-loopfi-border text-slate-600'
+              }`}
+            >
+              Preview Premium (${premiumPrice.toFixed(2)}/mo)
+            </button>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap gap-3 text-xs">
+          <button
+            onClick={() => runCopilot('compare_deals')}
+            className="px-5 py-2 rounded-full bg-loopfi-blue text-white font-semibold hover:bg-loopfi-deep"
+          >
+            Compare Live Deals
+          </button>
+          <button
+            onClick={() => runCopilot('draft_founder_update')}
+            className="px-5 py-2 rounded-full bg-white border border-loopfi-border text-loopfi-deep font-semibold hover:border-loopfi-blue"
+          >
+            Draft Founder Update
+          </button>
+        </div>
+
+        {copilotCard?.kind === 'deal_comparison' && (
+          <div className="rounded-xl border border-loopfi-border bg-loopfi-ice p-4 overflow-x-auto space-y-2">
+            <h3 className="text-sm font-bold text-slate-900">
+              {copilotCard.title} ({copilotCard.tierEnforced})
+            </h3>
+            <table className="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr className="border-b border-loopfi-border text-slate-500">
+                  <th className="py-2 pr-3">Startup</th>
+                  <th className="py-2 pr-3">Sector</th>
+                  <th className="py-2 pr-3">Ask</th>
+                  <th className="py-2 pr-3">Funded</th>
+                  <th className="py-2">DD Score</th>
+                </tr>
+              </thead>
+              <tbody>
+                {copilotCard.rows.map((r) => (
+                  <tr key={r.dealId} className="border-b border-white/70">
+                    <td className="py-2 pr-3 font-semibold text-slate-900">{r.startupName}</td>
+                    <td className="py-2 pr-3 text-slate-600">{r.sector}</td>
+                    <td className="py-2 pr-3">${(r.askUsd / 1000).toFixed(0)}k</td>
+                    <td className="py-2 pr-3 text-loopfi-blue font-semibold">{r.fundedPct}%</td>
+                    <td className="py-2">{r.ddScore ?? 'Locked'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        {copilotCard?.kind === 'founder_update_draft' && (
+          <div className="rounded-xl border border-loopfi-border bg-loopfi-ice p-4 space-y-1.5 text-xs">
+            <h3 className="text-sm font-bold text-slate-900">{copilotCard.title}</h3>
+            <p className="text-slate-500">Subject: {copilotCard.subject}</p>
+            <p className="text-slate-700 leading-relaxed">{copilotCard.body}</p>
+            <p className="text-emerald-700 font-semibold">Audience: {copilotCard.audienceLabel}</p>
+          </div>
+        )}
+
+        {copilotUpsell?.kind === 'tier_upsell' && (
+          <div className="rounded-xl border border-loopfi-blue/30 bg-white p-4 space-y-1 text-xs">
+            <h4 className="font-bold text-loopfi-navy">{copilotUpsell.title}</h4>
+            <p className="text-slate-600">{copilotUpsell.message}</p>
+            <p className="text-loopfi-blue font-semibold">
+              ${copilotUpsell.monthlyPriceUsd.toFixed(2)}/mo or ${copilotUpsell.annualPriceUsd.toFixed(2)}/yr (2 months free)
+            </p>
+          </div>
+        )}
       </section>
 
       <section className="rounded-2xl border border-loopfi-border bg-white p-6 shadow-sm space-y-4">
