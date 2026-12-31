@@ -43,7 +43,7 @@ export default function DealDetailPage() {
 
   if (!deal) {
     return (
-      <main className="max-w-4xl mx-auto px-6 py-12 text-sm text-zinc-400">
+      <main className="max-w-4xl mx-auto px-6 py-12 text-sm text-slate-500">
         Loading deal details...
       </main>
     );
@@ -54,19 +54,19 @@ export default function DealDetailPage() {
   return (
     <main className="max-w-4xl mx-auto px-6 py-10 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <Link href="/deals" className="text-xs text-zinc-400 hover:text-white">
+        <Link href="/deals" className="text-xs font-semibold text-loopfi-blue hover:underline">
           ← Back to Deals
         </Link>
         <div className="flex gap-2 text-xs">
           <button
             onClick={() => setTier('BASIC')}
-            className={`px-3 py-1.5 rounded-lg border ${tier === 'BASIC' ? 'bg-white text-black border-white font-semibold' : 'border-zinc-700'}`}
+            className={`px-3.5 py-1.5 rounded-full font-semibold ${tier === 'BASIC' ? 'bg-loopfi-blue text-white' : 'bg-white border border-loopfi-border text-slate-600'}`}
           >
             Basic (Free)
           </button>
           <button
             onClick={() => setTier('PREMIUM')}
-            className={`px-3 py-1.5 rounded-lg border ${tier === 'PREMIUM' ? 'bg-white text-black border-white font-semibold' : 'border-zinc-700'}`}
+            className={`px-3.5 py-1.5 rounded-full font-semibold ${tier === 'PREMIUM' ? 'bg-loopfi-blue text-white' : 'bg-white border border-loopfi-border text-slate-600'}`}
           >
             Premium (${premiumMonthly.toFixed(2)}/mo)
           </button>
@@ -74,12 +74,12 @@ export default function DealDetailPage() {
       </div>
 
       <header className="flex items-center gap-4">
-        <div className="w-14 h-14 rounded-2xl bg-white text-black text-xl font-bold flex items-center justify-center">
+        <div className="w-14 h-14 rounded-2xl bg-loopfi-blue text-white text-xl font-bold flex items-center justify-center">
           {deal.logoText}
         </div>
         <div>
-          <h1 className="text-2xl font-semibold">{deal.startupName}</h1>
-          <p className="text-sm text-zinc-400">
+          <h1 className="text-2xl font-bold text-slate-900">{deal.startupName}</h1>
+          <p className="text-sm text-slate-600">
             {deal.sector}
             {deal.city ? ` • ${deal.city}, ${deal.country}` : ''}
             {deal.revenueStatus ? ` • ${deal.revenueStatus}` : ''}
@@ -87,96 +87,88 @@ export default function DealDetailPage() {
         </div>
       </header>
 
-      <section className="rounded-2xl border border-zinc-800 bg-zinc-950 p-5 space-y-3">
-        <div className="flex justify-between text-sm font-medium">
-          <span>
-            ${deal.committedUsd.toLocaleString()} committed of ${deal.askUsd.toLocaleString()}
-          </span>
-          <span>{pct}%</span>
+      <section className="rounded-2xl border border-loopfi-border bg-white p-5 shadow-sm space-y-3">
+        <div className="flex justify-between text-sm font-semibold text-slate-900">
+          <span>${deal.committedUsd.toLocaleString()} committed of ${deal.askUsd.toLocaleString()}</span>
+          <span className="text-loopfi-blue">{pct}%</span>
         </div>
-        <div className="h-2.5 rounded-full bg-zinc-800 overflow-hidden">
-          <div className="h-full bg-white" style={{ width: `${pct}%` }} />
+        <div className="h-2.5 rounded-full bg-loopfi-ice overflow-hidden">
+          <div className="h-full bg-loopfi-blue" style={{ width: `${pct}%` }} />
         </div>
-        <div className="flex justify-between text-xs text-zinc-400">
-          <span>
-            {deal.committedCount} Committed • {deal.interestedCount} Interested
-          </span>
+        <div className="flex justify-between text-xs text-slate-500">
+          <span>{deal.committedCount} Committed • {deal.interestedCount} Interested</span>
           {deal.minCommitmentUsd && <span>Min Commitment: ${deal.minCommitmentUsd.toLocaleString()}</span>}
         </div>
       </section>
 
       <section className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-        <div className="p-3 rounded-xl border border-zinc-800 bg-zinc-950">
-          <div className="text-zinc-400">Round / Instrument</div>
-          <div className="font-semibold mt-1">
-            {deal.roundCategory} • {deal.instrument}
-          </div>
+        <div className="p-3.5 rounded-xl border border-loopfi-border bg-white shadow-sm">
+          <div className="text-slate-500">Round / Instrument</div>
+          <div className="font-bold text-slate-900 mt-1">{deal.roundCategory} • {deal.instrument}</div>
         </div>
-        <div className="p-3 rounded-xl border border-zinc-800 bg-zinc-950">
-          <div className="text-zinc-400">Lead Carry</div>
-          <div className="font-semibold mt-1">{deal.leadCarryPct}%</div>
+        <div className="p-3.5 rounded-xl border border-loopfi-border bg-white shadow-sm">
+          <div className="text-slate-500">Lead Carry</div>
+          <div className="font-bold text-loopfi-blue mt-1">{deal.leadCarryPct}%</div>
         </div>
-        <div className="p-3 rounded-xl border border-zinc-800 bg-zinc-950">
-          <div className="text-zinc-400">Exit Profit Carry</div>
-          <div className="font-semibold mt-1">{deal.exitCarryPct}%</div>
+        <div className="p-3.5 rounded-xl border border-loopfi-border bg-white shadow-sm">
+          <div className="text-slate-500">Exit Profit Carry</div>
+          <div className="font-bold text-loopfi-blue mt-1">{deal.exitCarryPct}%</div>
         </div>
         {deal.preMoneyValuationUsd && (
-          <div className="p-3 rounded-xl border border-zinc-800 bg-zinc-950">
-            <div className="text-zinc-400">Pre-Money Val.</div>
-            <div className="font-semibold mt-1">
-              ${(deal.preMoneyValuationUsd / 1_000_000).toFixed(1)}M
-            </div>
+          <div className="p-3.5 rounded-xl border border-loopfi-border bg-white shadow-sm">
+            <div className="text-slate-500">Pre-Money Val.</div>
+            <div className="font-bold text-slate-900 mt-1">${(deal.preMoneyValuationUsd / 1_000_000).toFixed(1)}M</div>
           </div>
         )}
       </section>
 
-      <section className="rounded-2xl border border-zinc-800 bg-zinc-950 p-5 space-y-2 text-sm">
-        <h2 className="font-semibold">Lead Angel Thesis Memo</h2>
-        <p className="text-zinc-300 leading-relaxed">
-          “{deal.leadThesisMemo}” — <span className="text-zinc-400">{deal.leadInvestorName}</span>
+      <section className="rounded-2xl border border-loopfi-border bg-white p-5 shadow-sm space-y-2 text-sm">
+        <h2 className="font-bold text-slate-900">Lead Angel Thesis Memo</h2>
+        <p className="text-slate-600 leading-relaxed">
+          “{deal.leadThesisMemo}” — <span className="text-loopfi-deep font-medium">{deal.leadInvestorName}</span>
         </p>
       </section>
 
-      <section className="rounded-2xl border border-zinc-800 bg-zinc-950 p-5 space-y-3 text-sm">
-        <h2 className="font-semibold">Documents & Due Diligence ({tier})</h2>
-        <div className="flex justify-between py-2 border-b border-zinc-900">
+      <section className="rounded-2xl border border-loopfi-border bg-white p-5 shadow-sm space-y-3 text-sm">
+        <h2 className="font-bold text-slate-900">Documents & Due Diligence ({tier})</h2>
+        <div className="flex justify-between py-2 border-b border-loopfi-ice">
           <span>View Pitch Deck</span>
-          <span className="text-emerald-400 text-xs font-medium">Unlocked (Basic Free)</span>
+          <span className="text-emerald-600 text-xs font-semibold">Unlocked (Basic Free)</span>
         </div>
-        <div className="flex justify-between py-2 border-b border-zinc-900">
+        <div className="flex justify-between py-2 border-b border-loopfi-ice">
           <span>Download Deck & Pitch Videos</span>
-          <span className={`text-xs ${canDownload ? 'text-emerald-400 font-medium' : 'text-zinc-500'}`}>
+          <span className={`text-xs font-semibold ${canDownload ? 'text-emerald-600' : 'text-slate-400'}`}>
             {canDownload ? 'Unlocked' : `Locked — Premium ($${premiumMonthly.toFixed(2)}/mo)`}
           </span>
         </div>
         <div className="flex justify-between py-2">
           <span>Due Diligence & Risk Assessment</span>
-          <span className={`text-xs ${canDownload ? 'text-emerald-400 font-medium' : 'text-zinc-500'}`}>
+          <span className={`text-xs font-semibold ${canDownload ? 'text-emerald-600' : 'text-slate-400'}`}>
             {deal.dueDiligenceSummary ?? `Locked — Premium ($${premiumMonthly.toFixed(2)}/mo)`}
           </span>
         </div>
       </section>
 
-      <section className="rounded-2xl border border-zinc-800 bg-zinc-950 p-5 flex flex-wrap items-center justify-between gap-4">
+      <section className="rounded-2xl border border-loopfi-blue/30 bg-white p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="font-semibold text-sm">SAFE / CCPS E-Signature (Documenso)</h2>
-          <p className="text-xs text-zinc-400">Open-source, near-$0 cost signing session archived to Investor Vault.</p>
-          {signMsg && <p className="text-xs text-emerald-400 mt-1">{signMsg}</p>}
+          <h2 className="font-bold text-sm text-slate-900">SAFE / CCPS E-Signature (Documenso)</h2>
+          <p className="text-xs text-slate-500">Open-source, near-$0 cost signing session archived to Investor Vault.</p>
+          {signMsg && <p className="text-xs text-emerald-600 font-medium mt-1">{signMsg}</p>}
         </div>
         <button
           onClick={requestSafeSign}
-          className="px-4 py-2 rounded-lg bg-white text-black text-xs font-semibold hover:bg-zinc-200"
+          className="px-5 py-2.5 rounded-full bg-loopfi-blue text-white text-xs font-semibold hover:bg-loopfi-deep"
         >
           Review & Sign {deal.instrument}
         </button>
       </section>
 
       {deal.foundingTeam.length > 0 && (
-        <section className="rounded-2xl border border-zinc-800 bg-zinc-950 p-5 space-y-2 text-sm">
-          <h2 className="font-semibold">Founding Team</h2>
+        <section className="rounded-2xl border border-loopfi-border bg-white p-5 shadow-sm space-y-2 text-sm">
+          <h2 className="font-bold text-slate-900">Founding Team</h2>
           {deal.foundingTeam.map((m) => (
-            <div key={m.name} className="text-zinc-300 text-xs">
-              <strong>{m.name}</strong> — {m.role}
+            <div key={m.name} className="text-slate-600 text-xs">
+              <strong className="text-slate-900">{m.name}</strong> — {m.role}
             </div>
           ))}
         </section>

@@ -1,69 +1,91 @@
 import Link from 'next/link';
+import { LoopFILogo } from '@/components/LoopFILogo';
+
+const INDUSTRIES = [
+  'AI / ML',
+  'Brain-Computer Interfaces',
+  'Advanced Robotics',
+  'Enterprise SaaS',
+  'HealthTech',
+  'ClimateTech'
+];
 
 export default function HomePage() {
   return (
-    <main className="max-w-4xl mx-auto px-6 py-16 space-y-8">
-      <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl bg-white text-black font-bold flex items-center justify-center">
-          L1
+    <main>
+      {/* Hero inspired by LoopFI brand deck slide 1 */}
+      <section className="relative overflow-hidden bg-gradient-to-b from-white via-loopfi-ice to-loopfi-ice border-b border-loopfi-border">
+        <div className="max-w-5xl mx-auto px-6 py-20 text-center space-y-6">
+          <div className="flex justify-center">
+            <LoopFILogo size="lg" variant="color" showTagline />
+          </div>
+          <p className="text-lg sm:text-xl text-slate-700 max-w-2xl mx-auto leading-relaxed">
+            Connecting Visionary Founders with Strategic Investors to Build the Future.
+          </p>
+          <div className="flex flex-wrap justify-center gap-3 pt-2">
+            <Link
+              href="/deals"
+              className="px-6 py-3 rounded-full bg-loopfi-blue text-white text-sm font-semibold hover:bg-loopfi-deep shadow-sm transition"
+            >
+              Browse Live Deals →
+            </Link>
+            <Link
+              href="/onboarding"
+              className="px-6 py-3 rounded-full bg-white text-loopfi-deep border border-loopfi-border text-sm font-semibold hover:border-loopfi-blue transition"
+            >
+              Get Started
+            </Link>
+            <Link
+              href="/copilot"
+              className="px-6 py-3 rounded-full bg-loopfi-navy text-white text-sm font-semibold hover:bg-loopfi-deep transition"
+            >
+              LoopFI Copilot
+            </Link>
+          </div>
         </div>
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">LoopFI</h1>
-          <p className="text-sm text-zinc-400">LoopFI Innovation Lab Inc • app.loopfi.vc</p>
+      </section>
+
+      {/* Value props band inspired by LoopFI deck slides 3, 6 & 8 */}
+      <section className="max-w-6xl mx-auto px-6 py-12 grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div className="rounded-2xl bg-white border border-loopfi-border p-6 space-y-2 shadow-sm">
+          <div className="text-xs font-bold uppercase tracking-wide text-loopfi-blue">Market Opportunity</div>
+          <div className="text-2xl font-bold text-slate-900">$600B+ annually</div>
+          <p className="text-sm text-slate-600">
+            Global startup funding market growing at 15% CAGR in early-stage investments.
+          </p>
         </div>
-      </div>
+        <div className="rounded-2xl bg-white border border-loopfi-border p-6 space-y-2 shadow-sm">
+          <div className="text-xs font-bold uppercase tracking-wide text-loopfi-blue">For Founders</div>
+          <div className="text-xl font-bold text-slate-900">Capital + Mentorship</div>
+          <p className="text-sm text-slate-600">
+            Strategic guidance from industry experts, investor discovery, and portfolio support.
+          </p>
+        </div>
+        <div className="rounded-2xl bg-white border border-loopfi-border p-6 space-y-2 shadow-sm">
+          <div className="text-xs font-bold uppercase tracking-wide text-loopfi-blue">For Investors</div>
+          <div className="text-xl font-bold text-slate-900">Vetted Deal Flow</div>
+          <p className="text-sm text-slate-600">
+            Curated opportunities, expert due diligence, and real-time portfolio management.
+          </p>
+        </div>
+      </section>
 
-      <p className="text-zinc-300 max-w-2xl leading-relaxed">
-        Curated early-stage investing connecting strategic accredited investors with high-growth startups across{' '}
-        <span className="text-white font-medium">Enterprise SaaS</span>,{' '}
-        <span className="text-white font-medium">HealthTech</span>, and{' '}
-        <span className="text-white font-medium">ClimateTech</span>.
-      </p>
-
-      <div className="flex flex-wrap gap-3">
-        <Link
-          href="/deals"
-          className="px-5 py-2.5 rounded-lg bg-white text-black text-sm font-semibold hover:bg-zinc-200 transition"
-        >
-          Browse Deals →
-        </Link>
-        <Link
-          href="/portfolio"
-          className="px-5 py-2.5 rounded-lg border border-zinc-700 text-sm text-zinc-200 hover:border-zinc-500 transition"
-        >
-          Portfolio
-        </Link>
-        <Link
-          href="/founder"
-          className="px-5 py-2.5 rounded-lg border border-zinc-700 text-sm text-zinc-200 hover:border-zinc-500 transition"
-        >
-          Founder Hub
-        </Link>
-        <Link
-          href="/onboarding"
-          className="px-5 py-2.5 rounded-lg border border-zinc-700 text-sm text-zinc-200 hover:border-zinc-500 transition"
-        >
-          Onboarding
-        </Link>
-        <Link
-          href="/copilot"
-          className="px-5 py-2.5 rounded-lg border border-zinc-700 text-sm text-zinc-200 hover:border-zinc-500 transition"
-        >
-          LoopFI Copilot (Phase 1)
-        </Link>
-        <Link
-          href="/pricing"
-          className="px-5 py-2.5 rounded-lg border border-zinc-700 text-sm text-zinc-200 hover:border-zinc-500 transition"
-        >
-          Pricing
-        </Link>
-        <Link
-          href="/admin"
-          className="px-5 py-2.5 rounded-lg border border-zinc-700 text-sm text-zinc-200 hover:border-zinc-500 transition"
-        >
-          Admin Console
-        </Link>
-      </div>
+      {/* Key industries strip */}
+      <section className="max-w-6xl mx-auto px-6 pb-8 text-center space-y-4">
+        <h2 className="text-sm font-bold uppercase tracking-wider text-loopfi-deep">
+          Key Investment Industries
+        </h2>
+        <div className="flex flex-wrap justify-center gap-2.5">
+          {INDUSTRIES.map((ind) => (
+            <span
+              key={ind}
+              className="px-4 py-1.5 rounded-full bg-white border border-loopfi-border text-xs font-semibold text-loopfi-navy"
+            >
+              {ind}
+            </span>
+          ))}
+        </div>
+      </section>
     </main>
   );
 }

@@ -2,7 +2,16 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --loopfi-blue: #1a82f7;
+  --loopfi-deep: #0b5ec7;
+  --loopfi-navy: #0a3b7a;
+  --loopfi-sky: #6fb3ff;
+  --loopfi-ice: #f0f6ff;
+  --loopfi-border: #d6e6fb;
+}
+
 body {
-  background-color: #09090b;
-  color: #fafafa;
+  background-color: #f0f6ff;
+  color: #0f172a;
 }

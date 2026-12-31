@@ -22,41 +22,41 @@ export default function FounderPage() {
   }
 
   return (
-    <main className="max-w-5xl mx-auto px-6 py-10 space-y-6">
-      <header className="border-b border-zinc-800 pb-4">
-        <p className="text-xs text-zinc-400">LoopFI Founder Hub • Phase 3</p>
-        <h1 className="text-2xl font-semibold">Fundraising Dashboard & Investor Discovery</h1>
+    <main className="max-w-6xl mx-auto px-6 py-10 space-y-6">
+      <header className="border-b border-loopfi-border pb-4">
+        <p className="text-xs font-semibold uppercase tracking-wide text-loopfi-blue">LoopFI Founder Hub</p>
+        <h1 className="text-2xl font-bold text-slate-900">Fundraising Dashboard & Investor Discovery</h1>
       </header>
 
-      <section className="rounded-2xl border border-zinc-800 bg-zinc-950 p-5 space-y-4">
-        <div className="flex justify-between text-sm font-medium">
+      <section className="rounded-2xl border border-loopfi-border bg-white p-5 shadow-sm space-y-4">
+        <div className="flex justify-between text-sm font-semibold text-slate-900">
           <span>Goal: $1,000,000 Raise</span>
-          <span>50% Raised</span>
+          <span className="text-loopfi-blue">50% Raised</span>
         </div>
-        <div className="h-2.5 rounded-full bg-zinc-800 overflow-hidden">
-          <div className="h-full bg-white w-1/2" />
+        <div className="h-2.5 rounded-full bg-loopfi-ice overflow-hidden">
+          <div className="h-full bg-loopfi-blue w-1/2" />
         </div>
         <div className="grid grid-cols-3 gap-4 text-center text-xs pt-1">
-          <div className="p-3 rounded-xl bg-zinc-900/60 border border-zinc-800">
-            <div className="text-xl font-bold">64</div>
-            <div className="text-zinc-400">Attended Pitch</div>
+          <div className="p-3 rounded-xl bg-loopfi-ice border border-loopfi-border">
+            <div className="text-xl font-bold text-slate-900">64</div>
+            <div className="text-slate-600">Attended Pitch</div>
           </div>
-          <div className="p-3 rounded-xl bg-zinc-900/60 border border-zinc-800">
-            <div className="text-xl font-bold">31</div>
-            <div className="text-zinc-400">Liked</div>
+          <div className="p-3 rounded-xl bg-loopfi-ice border border-loopfi-border">
+            <div className="text-xl font-bold text-loopfi-blue">31</div>
+            <div className="text-slate-600">Liked</div>
           </div>
-          <div className="p-3 rounded-xl bg-zinc-900/60 border border-zinc-800">
-            <div className="text-xl font-bold text-emerald-400">20</div>
-            <div className="text-zinc-400">Committed</div>
+          <div className="p-3 rounded-xl bg-loopfi-ice border border-loopfi-border">
+            <div className="text-xl font-bold text-emerald-600">20</div>
+            <div className="text-slate-600">Committed</div>
           </div>
         </div>
       </section>
 
-      <section className="rounded-2xl border border-zinc-800 bg-zinc-950 p-5 space-y-4">
+      <section className="rounded-2xl border border-loopfi-border bg-white p-5 shadow-sm space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="font-semibold text-sm">Investor Discovery (PII Masked)</h2>
-            <p className="text-xs text-zinc-400">
+            <h2 className="font-bold text-sm text-slate-900">Investor Discovery (PII Masked)</h2>
+            <p className="text-xs text-slate-500">
               Full address, email, and phone number are never shown to founders.
             </p>
           </div>
@@ -64,7 +64,7 @@ export default function FounderPage() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search industry, city, profession..."
-            className="rounded-lg bg-zinc-900 border border-zinc-700 px-3 py-2 text-xs w-64"
+            className="rounded-lg bg-loopfi-ice border border-loopfi-border px-3 py-2 text-xs w-64"
           />
         </div>
 
@@ -74,19 +74,17 @@ export default function FounderPage() {
             return (
               <div
                 key={inv.userId}
-                className="p-4 rounded-xl border border-zinc-800 bg-zinc-900/40 flex items-start justify-between gap-3 text-xs"
+                className="p-4 rounded-xl border border-loopfi-border bg-loopfi-ice flex items-start justify-between gap-3 text-xs"
               >
                 <div className="space-y-1">
-                  <div className="text-sm font-semibold">{inv.displayName}</div>
-                  <div className="text-zinc-400">
-                    {inv.city} • {inv.profession}
-                  </div>
-                  <div className="text-zinc-300">Focus: {inv.focusAreas.join(', ')}</div>
-                  <div className="text-zinc-500">{inv.experienceLevel}</div>
+                  <div className="text-sm font-bold text-slate-900">{inv.displayName}</div>
+                  <div className="text-slate-600">{inv.city} • {inv.profession}</div>
+                  <div className="text-loopfi-navy font-medium">Focus: {inv.focusAreas.join(', ')}</div>
+                  <div className="text-slate-500">{inv.experienceLevel}</div>
                 </div>
                 <button
                   onClick={() => toggleTarget(inv.userId)}
-                  className={`px-3 py-1.5 rounded-lg border font-medium ${saved ? 'bg-white text-black border-white' : 'border-zinc-700 text-zinc-300'}`}
+                  className={`px-3 py-1.5 rounded-full font-semibold ${saved ? 'bg-loopfi-blue text-white' : 'bg-white border border-loopfi-border text-slate-600 hover:border-loopfi-blue'}`}
                 >
                   {saved ? '★ Target' : '☆ Save'}
                 </button>
