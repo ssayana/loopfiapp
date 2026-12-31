@@ -20,8 +20,8 @@ export default function AdminConsolePage() {
   const [premiumPrice, setPremiumPrice] = useState(19.99);
   const [provider, setProvider] = useState<PaymentProviderType>('PAYVELA');
   const [savedMsg, setSavedMsg] = useState('');
-  const [wave1Done, setWave1Done] = useState(false);
-  const [wave2Done, setWave2Done] = useState(false);
+  const [earlySent, setEarlySent] = useState(false);
+  const [generalSent, setGeneralSent] = useState(false);
   const [blastMsg, setBlastMsg] = useState('');
   const [countryQuery, setCountryQuery] = useState('');
   const [countries, setCountries] = useState<MasterCountry[]>([]);
@@ -29,6 +29,11 @@ export default function AdminConsolePage() {
   const [copilotTier, setCopilotTier] = useState<'BASIC' | 'PREMIUM'>('BASIC');
   const [copilotCard, setCopilotCard] = useState<CopilotCard | null>(null);
   const [copilotUpsell, setCopilotUpsell] = useState<CopilotCard | null>(null);
+  const [updateCadence, setUpdateCadence] = useState<'QUARTERLY' | 'ON_DEMAND'>('QUARTERLY');
+  const [updateAudience, setUpdateAudience] = useState<
+    'COMMITTED_GROUP' | 'SPECIFIC_INVESTOR' | 'INVESTOR_GROUP'
+  >('COMMITTED_GROUP');
+  const [targetLabel, setTargetLabel] = useState('');
 
   async function checkSession() {
     try {
@@ -145,18 +150,19 @@ export default function AdminConsolePage() {
     if (res.ok) setSavedMsg('Settings saved live.');
   }
 
-  async function sendWave(wave: 1 | 2) {
+  async function sendBlast(tierBatch: 1 | 2) {
     const res = await fetch('/api/email-blasts', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ dealId: 'aura-health', wave })
+      body: JSON.stringify({ dealId: 'aura-health', wave: tierBatch })
     });
     const data = await res.json();
     if (res.ok) {
-      if (wave === 1) setWave1Done(true);
-      else setWave2Done(true);
+      if (tierBatch === 1) setEarlySent(true);
+      else setGeneralSent(true);
+      const label = tierBatch === 1 ? 'Early Access' : 'General Release';
       setBlastMsg(
-        `Wave ${wave} sent to ${data.recipientCount} investors (${data.skippedDuplicates} duplicates skipped).`
+        `${label} sent to ${data.recipientCount} investors (${data.skippedDuplicates} duplicates skipped).`
       );
     }
   }
@@ -283,22 +289,22 @@ export default function AdminConsolePage() {
 
       <section className="rounded-2xl border border-loopfi-border bg-white p-6 shadow-sm space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-bold text-slate-900">Wave-Based Deal Email Blast</h2>
+          <h2 className="text-lg font-bold text-slate-900">Deal Blasts</h2>
           <span className="text-xs text-slate-500">Zoho Workplace SMTP / AWS SES</span>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="p-4 rounded-xl border border-loopfi-border bg-loopfi-ice space-y-3">
-            <h3 className="font-bold text-sm text-slate-900">Wave 1 — Priority Early Access</h3>
+            <h3 className="font-bold text-sm text-slate-900">Priority Early Access</h3>
             <p className="text-xs text-slate-600">Premium subscribers + Existing portfolio investors (42 recipients).</p>
-            <button onClick={() => sendWave(1)} disabled={wave1Done} className="px-4 py-2 rounded-full bg-loopfi-blue text-white text-xs font-semibold disabled:opacity-40 hover:bg-loopfi-deep">
-              {wave1Done ? 'Wave 1 Sent' : 'Send Wave 1 Now'}
+            <button onClick={() => sendBlast(1)} disabled={earlySent} className="px-4 py-2 rounded-full bg-loopfi-blue text-white text-xs font-semibold disabled:opacity-40 hover:bg-loopfi-deep">
+              {earlySent ? 'Early Access Sent' : 'Send Early Access'}
             </button>
           </div>
           <div className="p-4 rounded-xl border border-loopfi-border bg-loopfi-ice space-y-3">
-            <h3 className="font-bold text-sm text-slate-900">Wave 2 — New / Basic Investors</h3>
+            <h3 className="font-bold text-sm text-slate-900">General Release — New / Basic Investors</h3>
             <p className="text-xs text-slate-600">Remaining accredited investors with automatic duplicate exclusion.</p>
-            <button onClick={() => sendWave(2)} disabled={!wave1Done || wave2Done} className="px-4 py-2 rounded-full bg-loopfi-navy text-white text-xs font-semibold disabled:opacity-40 hover:bg-loopfi-deep">
-              {wave2Done ? 'Wave 2 Sent' : 'Send Wave 2 (Deduplicated)'}
+            <button onClick={() => sendBlast(2)} disabled={!earlySent || generalSent} className="px-4 py-2 rounded-full bg-loopfi-navy text-white text-xs font-semibold disabled:opacity-40 hover:bg-loopfi-deep">
+              {generalSent ? 'General Release Sent' : 'Send General Release'}
             </button>
           </div>
         </div>
@@ -312,9 +318,12 @@ export default function AdminConsolePage() {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wide text-loopfi-blue">
-              Agentic UI • Admin Tool
+              LoopFI Copilot • Quarterly &amp; On-Demand
             </p>
-            <h2 className="text-lg font-bold text-slate-900">LoopFI Copilot</h2>
+            <h2 className="text-lg font-bold text-slate-900">Investor Updates</h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Quarterly updates and on-demand updates for specific investors or groups of investors.
+            </p>
           </div>
           <div className="flex gap-2 text-xs">
             <button
@@ -340,18 +349,69 @@ export default function AdminConsolePage() {
           </div>
         </div>
 
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <label className="space-y-1">
+            <span className="text-slate-600 font-medium">Update Type</span>
+            <select
+              value={updateCadence}
+              onChange={(e) => setUpdateCadence(e.target.value as 'QUARTERLY' | 'ON_DEMAND')}
+              className="w-full rounded-lg bg-loopfi-ice border border-loopfi-border px-3 py-2"
+            >
+              <option value="QUARTERLY">Quarterly Update</option>
+              <option value="ON_DEMAND">On-Demand Update</option>
+            </select>
+          </label>
+          <label className="space-y-1">
+            <span className="text-slate-600 font-medium">Audience</span>
+            <select
+              value={updateAudience}
+              onChange={(e) =>
+                setUpdateAudience(
+                  e.target.value as 'COMMITTED_GROUP' | 'SPECIFIC_INVESTOR' | 'INVESTOR_GROUP'
+                )
+              }
+              className="w-full rounded-lg bg-loopfi-ice border border-loopfi-border px-3 py-2"
+            >
+              <option value="COMMITTED_GROUP">Committed &amp; Existing Investors</option>
+              <option value="SPECIFIC_INVESTOR">Specific Investor</option>
+              <option value="INVESTOR_GROUP">Group of Investors</option>
+            </select>
+          </label>
+          <label className="space-y-1">
+            <span className="text-slate-600 font-medium">
+              {updateAudience === 'SPECIFIC_INVESTOR'
+                ? 'Investor Name or Email'
+                : updateAudience === 'INVESTOR_GROUP'
+                  ? 'Group Name'
+                  : 'Filter (optional)'}
+            </span>
+            <input
+              value={targetLabel}
+              onChange={(e) => setTargetLabel(e.target.value)}
+              placeholder={
+                updateAudience === 'SPECIFIC_INVESTOR'
+                  ? 'e.g., priya@example.com'
+                  : updateAudience === 'INVESTOR_GROUP'
+                    ? 'e.g., HealthTech Syndicate'
+                    : 'All committed investors'
+              }
+              className="w-full rounded-lg bg-loopfi-ice border border-loopfi-border px-3 py-2"
+            />
+          </label>
+        </div>
+
         <div className="flex flex-wrap gap-3 text-xs">
           <button
-            onClick={() => runCopilot('compare_deals')}
+            onClick={() => runCopilot('draft_founder_update')}
             className="px-5 py-2 rounded-full bg-loopfi-blue text-white font-semibold hover:bg-loopfi-deep"
           >
-            Compare Live Deals
+            Draft {updateCadence === 'QUARTERLY' ? 'Quarterly' : 'On-Demand'} Update
           </button>
           <button
-            onClick={() => runCopilot('draft_founder_update')}
+            onClick={() => runCopilot('compare_deals')}
             className="px-5 py-2 rounded-full bg-white border border-loopfi-border text-loopfi-deep font-semibold hover:border-loopfi-blue"
           >
-            Draft Founder Update
+            Compare Live Deals
           </button>
         </div>
 
@@ -387,10 +447,19 @@ export default function AdminConsolePage() {
 
         {copilotCard?.kind === 'founder_update_draft' && (
           <div className="rounded-xl border border-loopfi-border bg-loopfi-ice p-4 space-y-1.5 text-xs">
-            <h3 className="text-sm font-bold text-slate-900">{copilotCard.title}</h3>
+            <h3 className="text-sm font-bold text-slate-900">
+              {updateCadence === 'QUARTERLY' ? 'Quarterly' : 'On-Demand'} Investor Update Draft
+            </h3>
             <p className="text-slate-500">Subject: {copilotCard.subject}</p>
             <p className="text-slate-700 leading-relaxed">{copilotCard.body}</p>
-            <p className="text-emerald-700 font-semibold">Audience: {copilotCard.audienceLabel}</p>
+            <p className="text-emerald-700 font-semibold">
+              Audience:{' '}
+              {updateAudience === 'SPECIFIC_INVESTOR'
+                ? targetLabel || 'Specific investor'
+                : updateAudience === 'INVESTOR_GROUP'
+                  ? targetLabel || 'Selected investor group'
+                  : copilotCard.audienceLabel}
+            </p>
           </div>
         )}
 
