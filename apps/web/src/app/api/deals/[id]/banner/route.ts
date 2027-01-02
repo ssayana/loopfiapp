@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { NextResponse } from 'next/server';
 import { store } from '@/lib/store';
 
@@ -9,9 +11,23 @@ function esc(str: string): string {
     .replace(/"/g, '&quot;');
 }
 
+let cachedLogoDataUri: string | null = null;
+
+function getLogoDataUri(): string {
+  if (cachedLogoDataUri) return cachedLogoDataUri;
+  try {
+    const logoPath = path.join(process.cwd(), 'public', 'loopfi-logo-white.png');
+    const buf = fs.readFileSync(logoPath);
+    cachedLogoDataUri = `data:image/png;base64,${buf.toString('base64')}`;
+    return cachedLogoDataUri;
+  } catch {
+    return '';
+  }
+}
+
 /**
  * Generates a catchy, classic LoopFI-branded Deal Summary Banner image (SVG)
- * dynamically from the deal record so it works reliably on Vercel Serverless.
+ * with the embedded official LoopFI logo PNG prefixed by small non-bold "Powered by".
  */
 export async function GET(
   _req: Request,
@@ -30,6 +46,22 @@ export async function GET(
       : `$${Math.round(deal.askUsd / 1000)}K`;
   const desc = deal.shortDescription.slice(0, 92) + (deal.shortDescription.length > 92 ? '…' : '');
   const barWidth = Math.max(8, Math.round((pct / 100) * 520));
+  const logoUri = getLogoDataUri();
+
+  const brandBlock = logoUri
+    ? `<g>
+        <text x="1002" y="79" text-anchor="end" fill="#FFFFFF" fill-opacity="0.78" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="400">Powered by</text>
+        <svg x="1012" y="42" width="124" height="51" viewBox="0 0 362 149" preserveAspectRatio="xMidYMid meet">
+          <defs>
+            <clipPath id="loopfiWordmarkClip">
+              <rect x="0" y="0" width="362" height="114"/>
+              <rect x="196" y="110" width="22" height="39"/>
+            </clipPath>
+          </defs>
+          <image href="${logoUri}" x="0" y="0" width="362" height="149" clip-path="url(#loopfiWordmarkClip)"/>
+        </svg>
+      </g>`
+    : `<text x="1136" y="72" text-anchor="end" fill="#FFFFFF" fill-opacity="0.78" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="400">Powered by <tspan font-weight="800" font-size="20">LoopFI</tspan></text>`;
 
   const svg = `<?xml version="1.0" encoding="UTF-8"?>
 <svg width="1200" height="520" viewBox="0 0 1200 520" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -55,8 +87,8 @@ export async function GET(
   <rect x="238" y="48" width="210" height="36" rx="18" fill="#FFFFFF" fill-opacity="0.92"/>
   <text x="343" y="71" text-anchor="middle" fill="#0A3B7A" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700">${esc(deal.sector.toUpperCase())}</text>
 
-  <!-- Powered by LoopFI (no tagline per branding direction) -->
-  <text x="1136" y="72" text-anchor="end" fill="#FFFFFF" fill-opacity="0.92" font-family="Montserrat, Arial, sans-serif" font-size="18" font-weight="600">Powered by <tspan font-weight="800" font-size="22">LoopFI</tspan></text>
+  <!-- Powered by official LoopFI Logo -->
+  ${brandBlock}
 
   <!-- Startup monogram + title -->
   <rect x="64" y="132" width="84" height="84" rx="22" fill="#FFFFFF"/>

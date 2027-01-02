@@ -58,11 +58,17 @@ export function AppHeader() {
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-loopfi-border">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 min-h-16 py-2 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
+        <div className="flex items-center gap-3 min-w-0 flex-1">
           <Link href="/" className="shrink-0 flex items-center focus:outline-none">
             <LoopFILogo size="sm" variant="color" />
           </Link>
-          <p className="hidden lg:block font-display text-xs font-medium text-slate-600 border-l border-loopfi-border pl-3 max-w-xs leading-snug">
+          <p
+            className={`font-display font-medium text-slate-600 border-l border-loopfi-border pl-3.5 whitespace-nowrap ${
+              me.authenticated
+                ? 'hidden 2xl:block text-[13px]'
+                : 'hidden lg:block text-[13px] xl:text-[16px]'
+            }`}
+          >
             Connecting Visionary Founders with Strategic Investors to Build the Future.
           </p>
         </div>
