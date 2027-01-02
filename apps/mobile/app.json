@@ -5,7 +5,8 @@
     "scheme": "loopfi",
     "version": "0.1.0",
     "orientation": "portrait",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#F0F6FF",
     "ios": {
       "bundleIdentifier": "vc.loopfi.app",
       "supportsTablet": true,

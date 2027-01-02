@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ScrollView, View, Text, Pressable, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
+import { LOOPFI_THEME } from '../../src/theme';
 
 const SECTORS = ['All', 'Enterprise SaaS', 'HealthTech', 'ClimateTech'] as const;
 
@@ -36,11 +37,7 @@ export default function DealsScreen() {
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <View style={styles.tabs}>
         {(['LIVE', 'CLOSED'] as const).map((tab) => (
-          <Pressable
-            key={tab}
-            onPress={() => setStatusTab(tab)}
-            style={[styles.tabBtn, statusTab === tab && styles.tabBtnActive]}
-          >
+          <Pressable key={tab} onPress={() => setStatusTab(tab)} style={[styles.tabBtn, statusTab === tab && styles.tabBtnActive]}>
             <Text style={[styles.tabText, statusTab === tab && styles.tabTextActive]}>
               {tab === 'LIVE' ? 'Live Deals' : 'Closed Deals'}
             </Text>
@@ -50,11 +47,7 @@ export default function DealsScreen() {
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
         {SECTORS.map((s) => (
-          <Pressable
-            key={s}
-            onPress={() => setSector(s)}
-            style={[styles.chip, sector === s && styles.chipActive]}
-          >
+          <Pressable key={s} onPress={() => setSector(s)} style={[styles.chip, sector === s && styles.chipActive]}>
             <Text style={[styles.chipText, sector === s && styles.chipTextActive]}>{s}</Text>
           </Pressable>
         ))}
@@ -72,9 +65,7 @@ export default function DealsScreen() {
               <Text style={styles.name}>{d.name}</Text>
               <Text style={styles.ask}>{d.ask}</Text>
             </View>
-            <Text style={styles.meta}>
-              {d.sector} • {d.funded} committed
-            </Text>
+            <Text style={styles.meta}>{d.sector} • {d.funded} committed</Text>
             <Text style={styles.memo}>Lead Memo: “{d.memo}”</Text>
             <Text style={styles.counts}>
               Committed: {d.committed + (myStatus === 'COMMITTED' ? 1 : 0)} • Interested:{' '}
@@ -82,21 +73,11 @@ export default function DealsScreen() {
             </Text>
             {d.status === 'LIVE' && (
               <View style={styles.actions}>
-                <Pressable
-                  style={[styles.actionBtn, myStatus === 'INTERESTED' && styles.actionOutlineActive]}
-                  onPress={() => setEngaged((prev) => ({ ...prev, [d.id]: 'INTERESTED' }))}
-                >
-                  <Text style={styles.actionOutlineText}>
-                    {myStatus === 'INTERESTED' ? '✓ Interested' : 'Interested'}
-                  </Text>
+                <Pressable style={[styles.actionBtn, myStatus === 'INTERESTED' && styles.actionOutlineActive]} onPress={() => setEngaged((prev) => ({ ...prev, [d.id]: 'INTERESTED' }))}>
+                  <Text style={styles.actionOutlineText}>{myStatus === 'INTERESTED' ? '✓ Interested' : 'Interested'}</Text>
                 </Pressable>
-                <Pressable
-                  style={[styles.actionBtn, styles.actionPrimary]}
-                  onPress={() => setEngaged((prev) => ({ ...prev, [d.id]: 'COMMITTED' }))}
-                >
-                  <Text style={styles.actionPrimaryText}>
-                    {myStatus === 'COMMITTED' ? '✓ Committed' : 'Commit'}
-                  </Text>
+                <Pressable style={[styles.actionBtn, styles.actionPrimary, myStatus === 'COMMITTED' && { backgroundColor: LOOPFI_THEME.success, borderColor: LOOPFI_THEME.success }]} onPress={() => setEngaged((prev) => ({ ...prev, [d.id]: 'COMMITTED' }))}>
+                  <Text style={styles.actionPrimaryText}>{myStatus === 'COMMITTED' ? '✓ Committed' : 'Commit'}</Text>
                 </Pressable>
               </View>
             )}
@@ -108,29 +89,29 @@ export default function DealsScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#09090b' },
+  screen: { flex: 1, backgroundColor: LOOPFI_THEME.ice },
   content: { padding: 16, gap: 12 },
   tabs: { flexDirection: 'row', gap: 8 },
-  tabBtn: { flex: 1, paddingVertical: 8, borderRadius: 10, borderWidth: 1, borderColor: '#3f3f46', alignItems: 'center' },
-  tabBtnActive: { backgroundColor: '#fafafa', borderColor: '#fafafa' },
-  tabText: { color: '#a1a1aa', fontSize: 13, fontWeight: '600' },
-  tabTextActive: { color: '#09090b' },
+  tabBtn: { flex: 1, paddingVertical: 9, borderRadius: 999, borderWidth: 1, borderColor: LOOPFI_THEME.border, backgroundColor: LOOPFI_THEME.white, alignItems: 'center' },
+  tabBtnActive: { backgroundColor: LOOPFI_THEME.blue, borderColor: LOOPFI_THEME.blue },
+  tabText: { color: LOOPFI_THEME.muted, fontSize: 13, fontWeight: '600' },
+  tabTextActive: { color: LOOPFI_THEME.white },
   chips: { gap: 8, paddingBottom: 4 },
-  chip: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, borderWidth: 1, borderColor: '#3f3f46' },
-  chipActive: { backgroundColor: '#fafafa', borderColor: '#fafafa' },
-  chipText: { color: '#a1a1aa', fontSize: 13, fontWeight: '600' },
-  chipTextActive: { color: '#09090b' },
-  card: { backgroundColor: '#18181b', borderRadius: 16, padding: 16, borderWidth: 1, borderColor: '#27272a', gap: 6 },
+  chip: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 999, borderWidth: 1, borderColor: LOOPFI_THEME.border, backgroundColor: LOOPFI_THEME.white },
+  chipActive: { backgroundColor: LOOPFI_THEME.navy, borderColor: LOOPFI_THEME.navy },
+  chipText: { color: LOOPFI_THEME.muted, fontSize: 12, fontWeight: '600' },
+  chipTextActive: { color: LOOPFI_THEME.white },
+  card: { backgroundColor: LOOPFI_THEME.white, borderRadius: 16, padding: 16, borderWidth: 1, borderColor: LOOPFI_THEME.border, gap: 6 },
   cardHeader: { flexDirection: 'row', justifyContent: 'space-between' },
-  name: { color: '#fafafa', fontSize: 16, fontWeight: '700' },
-  ask: { color: '#fafafa', fontSize: 15, fontWeight: '600' },
-  meta: { color: '#a1a1aa', fontSize: 13 },
-  memo: { color: '#d4d4d8', fontSize: 13, marginTop: 2 },
-  counts: { color: '#60a5fa', fontSize: 12, marginTop: 2 },
+  name: { color: LOOPFI_THEME.ink, fontSize: 16, fontWeight: '700' },
+  ask: { color: LOOPFI_THEME.navy, fontSize: 15, fontWeight: '700' },
+  meta: { color: LOOPFI_THEME.subtle, fontSize: 13 },
+  memo: { color: LOOPFI_THEME.muted, fontSize: 13, marginTop: 2 },
+  counts: { color: LOOPFI_THEME.blue, fontSize: 12, fontWeight: '600', marginTop: 2 },
   actions: { flexDirection: 'row', gap: 8, marginTop: 8 },
-  actionBtn: { flex: 1, paddingVertical: 9, borderRadius: 10, borderWidth: 1, borderColor: '#3f3f46', alignItems: 'center' },
-  actionOutlineActive: { borderColor: '#fafafa' },
-  actionOutlineText: { color: '#fafafa', fontSize: 13, fontWeight: '600' },
-  actionPrimary: { backgroundColor: '#fafafa', borderColor: '#fafafa' },
-  actionPrimaryText: { color: '#09090b', fontSize: 13, fontWeight: '700' }
+  actionBtn: { flex: 1, paddingVertical: 9, borderRadius: 999, borderWidth: 1, borderColor: LOOPFI_THEME.border, backgroundColor: LOOPFI_THEME.ice, alignItems: 'center' },
+  actionOutlineActive: { borderColor: LOOPFI_THEME.blue },
+  actionOutlineText: { color: LOOPFI_THEME.deep, fontSize: 13, fontWeight: '600' },
+  actionPrimary: { backgroundColor: LOOPFI_THEME.blue, borderColor: LOOPFI_THEME.blue },
+  actionPrimaryText: { color: LOOPFI_THEME.white, fontSize: 13, fontWeight: '700' }
 });
