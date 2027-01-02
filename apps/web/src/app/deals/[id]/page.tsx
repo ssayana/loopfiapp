@@ -13,6 +13,22 @@ export default function DealDetailPage() {
   const [canDownload, setCanDownload] = useState(false);
   const [premiumMonthly, setPremiumMonthly] = useState(19.99);
   const [signMsg, setSignMsg] = useState('');
+  const [deckOpen, setDeckOpen] = useState(false);
+
+  useEffect(() => {
+    if (!deckOpen) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        setDeckOpen(false);
+        return;
+      }
+      if ((e.metaKey || e.ctrlKey) && ['c', 's', 'p', 'x'].includes(e.key.toLowerCase())) {
+        e.preventDefault();
+      }
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [deckOpen]);
 
   useEffect(() => {
     fetch(`/api/deals/${params.id}?tier=${tier}`)
@@ -192,19 +208,25 @@ export default function DealDetailPage() {
       <section className="rounded-2xl border border-loopfi-border bg-white p-5 shadow-sm space-y-3 text-sm">
         <h2 className="font-bold text-slate-900">Documents &amp; Due Diligence ({tier})</h2>
         <div className="flex flex-wrap items-center justify-between gap-2 py-2 border-b border-loopfi-ice">
-          <span>View Pitch Deck</span>
-          <a
-            href={`/api/deals/${deal.id}/pitch-deck`}
-            download
+          <span>Pitch Deck</span>
+          <button
+            type="button"
+            onClick={() => setDeckOpen(true)}
             className="text-xs font-semibold text-loopfi-blue hover:text-loopfi-deep underline"
           >
-            Download Sample Deck (PDF)
-          </a>
+            View Pitch Deck
+          </button>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2 py-2 border-b border-loopfi-ice">
           <span>Download Deck &amp; Pitch Videos</span>
           {canDownload ? (
-            <span className="text-emerald-600 text-xs font-semibold">Unlocked</span>
+            <a
+              href={`/api/deals/${deal.id}/pitch-deck`}
+              download
+              className="text-emerald-600 text-xs font-semibold underline hover:text-emerald-700"
+            >
+              Download PDF
+            </a>
           ) : (
             <span className="text-xs text-slate-500 flex items-center gap-2">
               <span className="font-medium text-slate-600">Premium Feature</span>
@@ -261,6 +283,153 @@ export default function DealDetailPage() {
         title={`${deal.startupName} — Deal Group Chat`}
         subtitle="Dedicated room for interested investors and founders to discuss terms and close this deal."
       />
+
+      {deckOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="pitch-deck-viewer-title"
+          onClick={() => setDeckOpen(false)}
+        >
+          <div
+            className="relative w-full max-w-2xl max-h-[88vh] overflow-y-auto rounded-3xl border border-loopfi-border bg-white p-6 shadow-2xl space-y-5 select-none"
+            onClick={(e) => e.stopPropagation()}
+            onContextMenu={(e) => e.preventDefault()}
+            onCopy={(e) => e.preventDefault()}
+            onCut={(e) => e.preventDefault()}
+            onDragStart={(e) => e.preventDefault()}
+          >
+            {/* Diagonal subtle watermark */}
+            <div className="pointer-events-none select-none fixed sm:absolute inset-0 flex items-center justify-center opacity-[0.045] overflow-hidden rounded-3xl">
+              <span className="text-4xl sm:text-5xl font-extrabold text-loopfi-navy -rotate-24 tracking-widest whitespace-nowrap">
+                LOOPFI • VIEW ONLY
+              </span>
+            </div>
+
+            <div className="relative flex items-start justify-between gap-4 border-b border-loopfi-border pb-3">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide text-loopfi-blue">
+                  Pitch Deck • View Only
+                </p>
+                <h2 id="pitch-deck-viewer-title" className="text-xl font-bold text-slate-900">
+                  {deal.startupName}
+                </h2>
+                <p className="text-xs text-slate-500">
+                  {deal.sector} • {deal.roundCategory} • {deal.instrument} • Est. {deal.yearStarted}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDeckOpen(false)}
+                className="px-3 py-1 rounded-full border border-loopfi-border text-xs font-semibold text-slate-600 hover:bg-loopfi-ice transition"
+              >
+                Close
+              </button>
+            </div>
+
+            {/* Slide 1: Overview */}
+            <div className="relative rounded-2xl bg-gradient-to-br from-[#0A3B7A] via-[#0B5EC7] to-[#1A82F7] text-white p-5 space-y-2">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-blue-100">
+                Slide 1 — Executive Summary
+              </p>
+              <p className="text-sm leading-relaxed">{deal.shortDescription}</p>
+              {deal.mission && (
+                <p className="text-xs text-blue-100">
+                  <strong className="text-white">Mission:</strong> {deal.mission}
+                </p>
+              )}
+              {deal.usp && (
+                <p className="text-xs text-blue-100">
+                  <strong className="text-white">USP:</strong> {deal.usp}
+                </p>
+              )}
+            </div>
+
+            {/* Slide 2: Fundraising & Metrics */}
+            <div className="relative rounded-2xl border border-loopfi-border bg-loopfi-ice/70 p-5 space-y-3 text-xs">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-loopfi-blue">
+                Slide 2 — Round Terms &amp; Traction
+              </p>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                <div className="rounded-xl bg-white border border-loopfi-border p-3">
+                  <div className="text-slate-500">Round Ask</div>
+                  <div className="font-bold text-slate-900 mt-0.5">${deal.askUsd.toLocaleString()}</div>
+                </div>
+                <div className="rounded-xl bg-white border border-loopfi-border p-3">
+                  <div className="text-slate-500">Committed</div>
+                  <div className="font-bold text-loopfi-blue mt-0.5">{pct}% (${deal.committedUsd.toLocaleString()})</div>
+                </div>
+                <div className="rounded-xl bg-white border border-loopfi-border p-3">
+                  <div className="text-slate-500">Target Close</div>
+                  <div className="font-bold text-slate-900 mt-0.5">{deal.plannedCloseDate}</div>
+                </div>
+              </div>
+              {deal.keyMetrics.length > 0 && (
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+                  {deal.keyMetrics.map((m) => (
+                    <div key={m.label} className="rounded-lg bg-white border border-loopfi-border px-3 py-2">
+                      <div className="text-[10px] text-slate-500">{m.label}</div>
+                      <div className="font-bold text-slate-900">{m.value}</div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Slide 3: Lead Thesis & Team */}
+            <div className="relative rounded-2xl border border-loopfi-border bg-white p-5 space-y-3 text-xs">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-loopfi-blue">
+                Slide 3 — Thesis &amp; Founding Team
+              </p>
+              {deal.leadThesisMemo && (
+                <p className="text-slate-600 leading-relaxed">
+                  “{deal.leadThesisMemo}” — <strong className="text-loopfi-deep">{deal.leadInvestorName}</strong>
+                </p>
+              )}
+              {deal.foundingTeam.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {deal.foundingTeam.map((m) => (
+                    <span
+                      key={m.name}
+                      className="px-3 py-1 rounded-full bg-loopfi-ice border border-loopfi-border text-slate-700"
+                    >
+                      <strong>{m.name}</strong> — {m.role}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="relative flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-loopfi-border text-xs">
+              {!canDownload ? (
+                <span className="text-slate-500">
+                  Copy &amp; download disabled.{' '}
+                  <Link href="/pricing" className="text-loopfi-blue font-semibold underline hover:text-loopfi-deep">
+                    Upgrade to Premium
+                  </Link>{' '}
+                  to download the full deck.
+                </span>
+              ) : (
+                <a
+                  href={`/api/deals/${deal.id}/pitch-deck`}
+                  download
+                  className="text-loopfi-blue font-semibold underline hover:text-loopfi-deep"
+                >
+                  Download PDF
+                </a>
+              )}
+              <button
+                type="button"
+                onClick={() => setDeckOpen(false)}
+                className="px-5 py-2 rounded-full bg-loopfi-blue text-white font-semibold hover:bg-loopfi-deep transition"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }
