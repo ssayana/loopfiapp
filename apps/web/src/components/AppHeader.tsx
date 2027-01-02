@@ -118,12 +118,14 @@ export function AppHeader() {
               >
                 Sign In
               </Link>
-              <Link
-                href="/onboarding"
-                className="px-4 py-1.5 rounded-full bg-loopfi-deep text-white font-semibold hover:bg-loopfi-navy transition"
-              >
-                Get Started
-              </Link>
+              {pathname !== '/onboarding' && !pathname.startsWith('/onboarding/') && (
+                <Link
+                  href="/onboarding"
+                  className="px-4 py-1.5 rounded-full bg-loopfi-deep text-white font-semibold hover:bg-loopfi-navy transition"
+                >
+                  Get Started
+                </Link>
+              )}
             </>
           )}
         </div>
