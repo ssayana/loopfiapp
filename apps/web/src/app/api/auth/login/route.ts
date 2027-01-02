@@ -30,7 +30,11 @@ export async function POST(req: Request) {
   });
 
   const { passwordHash: _redacted, ...safeUser } = user;
-  const landingRoute = isAdminEligible ? '/admin' : '/deals';
+  const landingRoute = isAdminEligible
+    ? '/admin'
+    : user.roles.includes('FOUNDER')
+      ? '/founder'
+      : '/investor';
 
   const res = NextResponse.json({ user: safeUser, isAdminEligible, landingRoute });
   res.cookies.set(SESSION_COOKIE_NAME, token, {

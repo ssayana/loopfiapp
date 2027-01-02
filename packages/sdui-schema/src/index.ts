@@ -54,6 +54,7 @@ export const PlatformSettingsUpdateSchema = z.object({
   defaultExitCarryPct: z.number().min(0).max(50),
   premiumMonthlyPriceUsd: z.number().min(0).max(999),
   annualFreeMonths: z.number().int().min(0).max(6).default(2),
+  generalBlastDelayDays: z.number().int().min(0).max(30).default(1),
   primaryPaymentProvider: z.enum(['PAYVELA', 'STRIPE'])
 });
 

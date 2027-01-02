@@ -18,7 +18,16 @@ export default function AdminConsolePage() {
   const [leadCarry, setLeadCarry] = useState(2);
   const [exitCarry, setExitCarry] = useState(12);
   const [premiumPrice, setPremiumPrice] = useState(19.99);
+  const [blastDelayDays, setBlastDelayDays] = useState(1);
   const [provider, setProvider] = useState<PaymentProviderType>('PAYVELA');
+  const [newDealName, setNewDealName] = useState('');
+  const [newDealSector, setNewDealSector] = useState('HealthTech');
+  const [newDealAsk, setNewDealAsk] = useState(500000);
+  const [newDealClose, setNewDealClose] = useState('2027-06-30');
+  const [newDealLead, setNewDealLead] = useState('LoopFI Syndicate');
+  const [newDealDesc, setNewDealDesc] = useState('');
+  const [createdBannerUrl, setCreatedBannerUrl] = useState('');
+  const [createdDealMsg, setCreatedDealMsg] = useState('');
   const [savedMsg, setSavedMsg] = useState('');
   const [earlySent, setEarlySent] = useState(false);
   const [generalSent, setGeneralSent] = useState(false);
@@ -93,6 +102,7 @@ export default function AdminConsolePage() {
         setLeadCarry(d.defaultLeadCarryPct);
         setExitCarry(d.defaultExitCarryPct);
         setPremiumPrice(d.premiumMonthlyPriceUsd);
+        setBlastDelayDays(d.generalBlastDelayDays ?? 1);
         setProvider(d.primaryPaymentProvider);
       })
       .catch(() => {});
@@ -144,10 +154,43 @@ export default function AdminConsolePage() {
         defaultExitCarryPct: Number(exitCarry),
         premiumMonthlyPriceUsd: Number(premiumPrice),
         annualFreeMonths: 2,
+        generalBlastDelayDays: Number(blastDelayDays),
         primaryPaymentProvider: provider
       })
     });
     if (res.ok) setSavedMsg('Settings saved live.');
+  }
+
+  async function createNewDeal(e: React.FormEvent) {
+    e.preventDefault();
+    setCreatedDealMsg('');
+    const res = await fetch('/api/deals', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        startupName: newDealName,
+        yearStarted: 2026,
+        sector: newDealSector,
+        shortDescription: newDealDesc,
+        askUsd: Number(newDealAsk),
+        roundCategory: 'Seed',
+        instrument: 'SAFE',
+        plannedCloseDate: newDealClose,
+        leadInvestorName: newDealLead,
+        leadThesisMemo: 'Curated LoopFI opportunity with strong founder execution.'
+      })
+    });
+    const data = await res.json();
+    if (res.ok) {
+      setCreatedBannerUrl(data.bannerUrl);
+      setCreatedDealMsg(
+        `Published "${data.deal.startupName}"! Priority Early Access sent; General Release scheduled in ${data.dealBlast.delayDays} day(s). Group chat room "${data.chatRoomId}" created.`
+      );
+      setNewDealName('');
+      setNewDealDesc('');
+    } else {
+      setCreatedDealMsg(data.error?.message || 'Please enter a name and 10+ char description.');
+    }
   }
 
   async function sendBlast(tierBatch: 1 | 2) {
@@ -219,12 +262,11 @@ export default function AdminConsolePage() {
           </form>
           <div className="rounded-xl bg-loopfi-ice border border-loopfi-border p-3 text-xs text-slate-600 space-y-1">
             <div>
-              <strong>Demo Founder (Super User):</strong> <code>founder@loopfi.vc</code> /{' '}
+              <strong>Super User / Owner:</strong> <code>owner@loopfi.vc</code> /{' '}
               <code>LoopFI@2026!</code>
             </div>
             <div>
-              <strong>Demo Investor (Blocked):</strong> <code>investor@loopfi.vc</code> /{' '}
-              <code>LoopFI@2026!</code>
+              <strong>Admin:</strong> <code>admin@loopfi.vc</code> / <code>LoopFI@2026!</code>
             </div>
           </div>
         </div>
@@ -269,6 +311,10 @@ export default function AdminConsolePage() {
             <input type="number" step="0.01" value={premiumPrice} onChange={(e) => setPremiumPrice(Number(e.target.value))} className="w-full rounded-lg bg-loopfi-ice border border-loopfi-border px-3 py-2" />
           </label>
           <label className="space-y-1">
+            <span className="text-slate-600 text-xs font-medium">General Blast Delay (Days)</span>
+            <input type="number" min="0" max="30" value={blastDelayDays} onChange={(e) => setBlastDelayDays(Number(e.target.value))} className="w-full rounded-lg bg-loopfi-ice border border-loopfi-border px-3 py-2" />
+          </label>
+          <label className="space-y-1">
             <span className="text-slate-600 text-xs font-medium">Payment Provider</span>
             <select value={provider} onChange={(e) => setProvider(e.target.value as PaymentProviderType)} className="w-full rounded-lg bg-loopfi-ice border border-loopfi-border px-3 py-2">
               <option value="PAYVELA">PayVela (Primary)</option>
@@ -285,6 +331,38 @@ export default function AdminConsolePage() {
           </span>
           {savedMsg && <span className="text-xs text-emerald-700 font-semibold">{savedMsg}</span>}
         </div>
+      </section>
+
+      <section className="rounded-2xl border border-loopfi-blue/40 bg-white p-6 shadow-sm space-y-4">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wide text-loopfi-blue">
+            Publish &amp; Auto-Generate Summary Banner
+          </p>
+          <h2 className="text-lg font-bold text-slate-900">Create New Deal</h2>
+        </div>
+        <form onSubmit={createNewDeal} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+          <input required placeholder="Startup Name *" value={newDealName} onChange={(e) => setNewDealName(e.target.value)} className="rounded-lg bg-loopfi-ice border border-loopfi-border px-3 py-2" />
+          <select value={newDealSector} onChange={(e) => setNewDealSector(e.target.value)} className="rounded-lg bg-loopfi-ice border border-loopfi-border px-3 py-2">
+            <option>HealthTech</option>
+            <option>Enterprise SaaS</option>
+            <option>ClimateTech</option>
+            <option>AI/ML</option>
+            <option>Advanced Robotics</option>
+          </select>
+          <input required type="number" placeholder="Ask ($)" value={newDealAsk} onChange={(e) => setNewDealAsk(Number(e.target.value))} className="rounded-lg bg-loopfi-ice border border-loopfi-border px-3 py-2" />
+          <input required placeholder="Lead Investor *" value={newDealLead} onChange={(e) => setNewDealLead(e.target.value)} className="rounded-lg bg-loopfi-ice border border-loopfi-border px-3 py-2" />
+          <input required type="date" value={newDealClose} onChange={(e) => setNewDealClose(e.target.value)} className="rounded-lg bg-loopfi-ice border border-loopfi-border px-3 py-2" />
+          <button type="submit" className="rounded-full bg-loopfi-blue text-white font-semibold py-2 px-4 hover:bg-loopfi-deep">
+            Post Deal &amp; Generate Banner
+          </button>
+          <textarea required rows={2} placeholder="Catchy 1–2 line summary for investors *" value={newDealDesc} onChange={(e) => setNewDealDesc(e.target.value)} className="sm:col-span-2 lg:col-span-3 rounded-lg bg-loopfi-ice border border-loopfi-border px-3 py-2" />
+        </form>
+        {createdDealMsg && <p className="text-xs text-emerald-700 font-semibold">{createdDealMsg}</p>}
+        {createdBannerUrl && (
+          <div className="rounded-2xl overflow-hidden border border-loopfi-border shadow-sm">
+            <img src={createdBannerUrl} alt="Generated Deal Summary Banner" className="w-full h-auto block" />
+          </div>
+        )}
       </section>
 
       <section className="rounded-2xl border border-loopfi-border bg-white p-6 shadow-sm space-y-4">

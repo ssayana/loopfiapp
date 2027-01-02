@@ -42,7 +42,7 @@ export default function LoginPage() {
         </div>
         <h1 className="text-2xl font-bold text-slate-900">Sign In</h1>
         <p className="text-xs text-slate-500">
-          Super-users (Founders, Company Owners, Admins) automatically unlock Admin &amp; Copilot.
+          Four role-based login flows: Owner (Super User), Admin, Investor, and Founder.
         </p>
       </div>
 
@@ -83,15 +83,11 @@ export default function LoginPage() {
       </form>
 
       <div className="rounded-2xl border border-loopfi-border bg-white p-4 text-xs text-slate-600 space-y-1.5">
-        <div className="font-bold text-loopfi-navy">Demo Test Accounts</div>
-        <div>
-          <strong>Super User (Founder / Admin):</strong> <code>founder@loopfi.vc</code> /{' '}
-          <code>LoopFI@2026!</code>
-        </div>
-        <div>
-          <strong>Investor (no Admin):</strong> <code>investor@loopfi.vc</code> /{' '}
-          <code>LoopFI@2026!</code>
-        </div>
+        <div className="font-bold text-loopfi-navy">Demo Test Accounts (Password: <code>LoopFI@2026!</code>)</div>
+        <div><strong>1. Super User / LoopFI Owner (Admin):</strong> <code>owner@loopfi.vc</code></div>
+        <div><strong>2. Admin:</strong> <code>admin@loopfi.vc</code></div>
+        <div><strong>3. Investor (Deals + Portfolio):</strong> <code>investor@loopfi.vc</code></div>
+        <div><strong>4. Founder (Profile + Founder Hub):</strong> <code>founder@loopfi.vc</code></div>
       </div>
 
       <p className="text-center text-xs text-slate-500">

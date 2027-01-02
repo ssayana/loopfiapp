@@ -6,11 +6,11 @@ export type UserRole =
   | 'ADMIN';
 
 /**
- * Super-user roles allowed to access the Admin Console & Copilot tools.
+ * Super-user roles allowed to access the Admin Console & Deal creation tools.
+ * Regular FOUNDER accounts use the Founder Profile & Founder Hub flow.
  */
 export const ADMIN_ELIGIBLE_ROLES: UserRole[] = [
   'ADMIN',
-  'FOUNDER',
   'COMPANY_OWNER'
 ];
 
@@ -30,6 +30,7 @@ export interface PlatformSettings {
   defaultExitCarryPct: number;        // Default: 12.0
   premiumMonthlyPriceUsd: number;     // Default: 19.99
   annualFreeMonths: number;           // Default: 2 ($199.90/yr)
+  generalBlastDelayDays: number;      // Default: 1 day after Premium Early Access
   primaryPaymentProvider: PaymentProviderType;
   enableKyc: boolean;                 // Locked false per scope
   updatedAt: string;
@@ -45,6 +46,7 @@ export interface DealSummary {
   subSector?: string;
   plannedCloseDate: string;
   shortDescription: string;
+  summaryImageUrl?: string;
   askUsd: number;
   committedUsd: number;
   committedCount: number;
@@ -57,6 +59,7 @@ export interface DealSummary {
   exitCarryPct: number;
   minCommitmentUsd?: number;
   status: 'LIVE' | 'CLOSED';
+  createdAt?: string;
   userEngagement?: DealEngagementStatus | null;
 }
 

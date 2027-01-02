@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import type { DealDetail } from '@loopfi/shared-types';
+import { ChatRoom } from '@/components/ChatRoom';
 
 export default function DealDetailPage() {
   const params = useParams<{ id: string }>();
@@ -23,6 +24,32 @@ export default function DealDetailPage() {
       })
       .catch(() => {});
   }, [params.id, tier]);
+
+  async function engage(status: 'INTERESTED' | 'COMMITTED') {
+    if (!deal) return;
+    const res = await fetch(`/api/deals/${deal.id}/engage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        status,
+        committedAmountUsd: status === 'COMMITTED' ? deal.minCommitmentUsd ?? 15000 : undefined
+      })
+    });
+    if (res.ok) {
+      const updated = await res.json();
+      setDeal((prev) =>
+        prev
+          ? {
+              ...prev,
+              userEngagement: updated.status,
+              committedCount: updated.committedCount,
+              interestedCount: updated.interestedCount,
+              committedUsd: updated.committedUsd
+            }
+          : prev
+      );
+    }
+  }
 
   async function requestSafeSign() {
     if (!deal) return;
@@ -72,6 +99,39 @@ export default function DealDetailPage() {
           </button>
         </div>
       </div>
+
+      <div className="rounded-3xl overflow-hidden border border-loopfi-border shadow-sm">
+        <img
+          src={deal.summaryImageUrl ?? `/api/deals/${deal.id}/banner`}
+          alt={`${deal.startupName} Deal Summary`}
+          className="w-full h-auto block"
+        />
+      </div>
+
+      {deal.status === 'LIVE' && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+          <button
+            onClick={() => engage('INTERESTED')}
+            className={`py-3 rounded-full border font-semibold transition ${
+              deal.userEngagement === 'INTERESTED'
+                ? 'border-loopfi-blue bg-loopfi-ice text-loopfi-blue'
+                : 'bg-white border-loopfi-border text-loopfi-deep hover:border-loopfi-blue'
+            }`}
+          >
+            {deal.userEngagement === 'INTERESTED' ? '✓ Interested' : 'Express Interest'}
+          </button>
+          <button
+            onClick={() => engage('COMMITTED')}
+            className={`py-3 rounded-full font-semibold transition ${
+              deal.userEngagement === 'COMMITTED'
+                ? 'bg-emerald-600 text-white'
+                : 'bg-loopfi-blue text-white hover:bg-loopfi-deep'
+            }`}
+          >
+            {deal.userEngagement === 'COMMITTED' ? '✓ Committed' : 'Commit to Deal'}
+          </button>
+        </div>
+      )}
 
       <header className="flex items-center gap-4">
         <div className="w-14 h-14 rounded-2xl bg-loopfi-blue text-white text-xl font-bold flex items-center justify-center">
@@ -173,6 +233,12 @@ export default function DealDetailPage() {
           ))}
         </section>
       )}
+
+      <ChatRoom
+        roomId={`deal-${deal.id}`}
+        title={`${deal.startupName} — Deal Group Chat`}
+        subtitle="Dedicated room for interested investors and founders to discuss terms and close this deal."
+      />
     </main>
   );
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import type { FounderDiscoveredInvestor } from '@loopfi/shared-types';
 
 export default function FounderPage() {
@@ -23,9 +24,17 @@ export default function FounderPage() {
 
   return (
     <main className="max-w-6xl mx-auto px-6 py-10 space-y-6">
-      <header className="border-b border-loopfi-border pb-4">
-        <p className="text-xs font-semibold uppercase tracking-wide text-loopfi-blue">LoopFI Founder Hub</p>
-        <h1 className="text-2xl font-bold text-slate-900">Fundraising Dashboard & Investor Discovery</h1>
+      <header className="border-b border-loopfi-border pb-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wide text-loopfi-blue">LoopFI Founder Hub</p>
+          <h1 className="text-2xl font-bold text-slate-900">Fundraising Dashboard & Investor Discovery</h1>
+        </div>
+        <Link
+          href="/profile/founder"
+          className="px-4 py-2 rounded-full bg-loopfi-blue text-white text-xs font-semibold hover:bg-loopfi-deep"
+        >
+          Setup Founder Profile
+        </Link>
       </header>
 
       <section className="rounded-2xl border border-loopfi-border bg-white p-5 shadow-sm space-y-4">

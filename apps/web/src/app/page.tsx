@@ -1,5 +1,7 @@
 import Link from 'next/link';
 import { LoopFILogo } from '@/components/LoopFILogo';
+import { DealCarousel } from '@/components/DealCarousel';
+import { ChatRoom } from '@/components/ChatRoom';
 
 const INDUSTRIES = [
   'AI / ML',
@@ -43,6 +45,20 @@ export default function HomePage() {
             </Link>
           </div>
         </div>
+      </section>
+
+      {/* 30-second rotating Featured Live Deal Summary Banners */}
+      <section className="max-w-6xl mx-auto px-6 py-10">
+        <DealCarousel />
+      </section>
+
+      {/* General Chat for all Investors & Founders */}
+      <section className="max-w-6xl mx-auto px-6 pb-10">
+        <ChatRoom
+          roomId="general"
+          title="General Chat — Investors & Founders"
+          subtitle="Open community forum for all LoopFI investors and founders to connect and discuss opportunities."
+        />
       </section>
 
       {/* Value props band inspired by LoopFI deck slides 3, 6 & 8 */}
