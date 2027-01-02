@@ -190,22 +190,44 @@ export default function DealDetailPage() {
       </section>
 
       <section className="rounded-2xl border border-loopfi-border bg-white p-5 shadow-sm space-y-3 text-sm">
-        <h2 className="font-bold text-slate-900">Documents & Due Diligence ({tier})</h2>
-        <div className="flex justify-between py-2 border-b border-loopfi-ice">
+        <h2 className="font-bold text-slate-900">Documents &amp; Due Diligence ({tier})</h2>
+        <div className="flex flex-wrap items-center justify-between gap-2 py-2 border-b border-loopfi-ice">
           <span>View Pitch Deck</span>
-          <span className="text-emerald-600 text-xs font-semibold">Unlocked (Basic Free)</span>
+          <a
+            href={`/api/deals/${deal.id}/pitch-deck`}
+            download
+            className="text-xs font-semibold text-loopfi-blue hover:text-loopfi-deep underline"
+          >
+            Download Sample Deck (PDF)
+          </a>
         </div>
-        <div className="flex justify-between py-2 border-b border-loopfi-ice">
-          <span>Download Deck & Pitch Videos</span>
-          <span className={`text-xs font-semibold ${canDownload ? 'text-emerald-600' : 'text-slate-400'}`}>
-            {canDownload ? 'Unlocked' : `Locked — Premium ($${premiumMonthly.toFixed(2)}/mo)`}
-          </span>
+        <div className="flex flex-wrap items-center justify-between gap-2 py-2 border-b border-loopfi-ice">
+          <span>Download Deck &amp; Pitch Videos</span>
+          {canDownload ? (
+            <span className="text-emerald-600 text-xs font-semibold">Unlocked</span>
+          ) : (
+            <span className="text-xs text-slate-500 flex items-center gap-2">
+              <span className="font-medium text-slate-600">Premium Feature</span>
+              <Link href="/pricing" className="text-loopfi-blue font-semibold underline hover:text-loopfi-deep">
+                Upgrade
+              </Link>
+            </span>
+          )}
         </div>
-        <div className="flex justify-between py-2">
-          <span>Due Diligence & Risk Assessment</span>
-          <span className={`text-xs font-semibold ${canDownload ? 'text-emerald-600' : 'text-slate-400'}`}>
-            {deal.dueDiligenceSummary ?? `Locked — Premium ($${premiumMonthly.toFixed(2)}/mo)`}
-          </span>
+        <div className="flex flex-wrap items-center justify-between gap-2 py-2">
+          <span>Due Diligence &amp; Risk Assessment</span>
+          {canDownload ? (
+            <span className="text-emerald-600 text-xs font-semibold">
+              {deal.dueDiligenceSummary ?? 'Unlocked'}
+            </span>
+          ) : (
+            <span className="text-xs text-slate-500 flex items-center gap-2">
+              <span className="font-medium text-slate-600">Premium Feature</span>
+              <Link href="/pricing" className="text-loopfi-blue font-semibold underline hover:text-loopfi-deep">
+                Upgrade
+              </Link>
+            </span>
+          )}
         </div>
       </section>
 

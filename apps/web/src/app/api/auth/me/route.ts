@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { canAccessFounderAndPricing, isAdminOrSuperUser } from '@loopfi/shared-types';
 import { getCurrentSession } from '@/lib/auth';
+import { store } from '@/lib/store';
 
 export async function GET() {
   const session = await getCurrentSession();
@@ -12,6 +13,8 @@ export async function GET() {
       user: null
     });
   }
+
+  const stored = store.users.find((u) => u.id === session.userId);
 
   return NextResponse.json({
     authenticated: true,
@@ -26,6 +29,8 @@ export async function GET() {
       firstName: session.firstName,
       lastName: session.lastName,
       roles: session.roles,
+      subscriptionTier: stored?.subscriptionTier ?? 'BASIC',
+      referralCode: stored?.referralCode ?? 'LF-INV001',
       founderProfileLinked: Boolean(session.founderProfileLinked)
     }
   });
