@@ -50,18 +50,13 @@ export async function GET(
 
   const brandBlock = logoUri
     ? `<g>
-        <text x="1002" y="79" text-anchor="end" fill="#FFFFFF" fill-opacity="0.78" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="400">Powered by</text>
-        <svg x="1012" y="42" width="124" height="51" viewBox="0 0 362 149" preserveAspectRatio="xMidYMid meet">
-          <defs>
-            <clipPath id="loopfiWordmarkClip">
-              <rect x="0" y="0" width="362" height="114"/>
-              <rect x="196" y="110" width="22" height="39"/>
-            </clipPath>
-          </defs>
-          <image href="${logoUri}" x="0" y="0" width="362" height="149" clip-path="url(#loopfiWordmarkClip)"/>
-        </svg>
+        <text x="1070" y="47" text-anchor="middle" fill="#FFFFFF" fill-opacity="0.78" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" letter-spacing="0.4">Powered by</text>
+        <image href="${logoUri}" x="1004" y="52" width="132" height="54" preserveAspectRatio="xMidYMid meet"/>
       </g>`
-    : `<text x="1136" y="72" text-anchor="end" fill="#FFFFFF" fill-opacity="0.78" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="400">Powered by <tspan font-weight="800" font-size="20">LoopFI</tspan></text>`;
+    : `<g>
+        <text x="1136" y="47" text-anchor="end" fill="#FFFFFF" fill-opacity="0.78" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400">Powered by</text>
+        <text x="1136" y="76" text-anchor="end" fill="#FFFFFF" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="800">LoopFI</text>
+      </g>`;
 
   const svg = `<?xml version="1.0" encoding="UTF-8"?>
 <svg width="1200" height="520" viewBox="0 0 1200 520" fill="none" xmlns="http://www.w3.org/2000/svg">
