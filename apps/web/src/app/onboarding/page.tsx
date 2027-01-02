@@ -11,6 +11,7 @@ export default function OnboardingPage() {
   const [step, setStep] = useState<Step>('role');
   const [role, setRole] = useState<'INVESTOR' | 'FOUNDER'>('INVESTOR');
   const [secReviewed, setSecReviewed] = useState(false);
+  const [secModalOpen, setSecModalOpen] = useState(false);
   const [consented, setConsented] = useState(false);
   const [password, setPassword] = useState('');
   const [bizEmail, setBizEmail] = useState('');
@@ -38,6 +39,20 @@ export default function OnboardingPage() {
     const ref = params.get('ref');
     if (ref) setReferredByCode(ref.toUpperCase());
   }, []);
+
+  useEffect(() => {
+    if (!secModalOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSecModalOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [secModalOpen]);
+
+  function openSecDisclosure() {
+    setSecReviewed(true);
+    setSecModalOpen(true);
+  }
 
   const strength = evaluatePasswordStrength(password);
 
@@ -171,7 +186,7 @@ export default function OnboardingPage() {
               Accredited Investor
             </button>
             <button
-              onClick={() => setSecReviewed(true)}
+              onClick={openSecDisclosure}
               className="px-4 rounded-xl border border-loopfi-border bg-loopfi-ice text-loopfi-deep font-bold hover:border-loopfi-blue"
               title="SEC Criteria"
             >
@@ -206,7 +221,11 @@ export default function OnboardingPage() {
 
       {step === 'consent' && (
         <section className="rounded-2xl border border-loopfi-border bg-white p-6 shadow-sm space-y-4">
-          <button onClick={() => setSecReviewed(true)} className="text-sm text-loopfi-blue font-medium underline text-left">
+          <button
+            type="button"
+            onClick={openSecDisclosure}
+            className="text-sm text-loopfi-blue font-medium underline text-left hover:text-loopfi-deep"
+          >
             1. Review SEC Accredited Investor Criteria (required to enable consent)
           </button>
           <label className={`flex items-start gap-2 text-sm text-slate-700 ${secReviewed ? 'cursor-pointer' : 'opacity-45'}`}>
@@ -449,6 +468,83 @@ export default function OnboardingPage() {
             Go to Dashboard →
           </Link>
         </section>
+      )}
+
+      {secModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="sec-disclosure-title"
+          onClick={() => setSecModalOpen(false)}
+        >
+          <div
+            className="w-full max-w-lg rounded-2xl border border-loopfi-border bg-white p-6 shadow-xl space-y-4 max-h-[85vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4 border-b border-loopfi-border pb-3">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide text-loopfi-blue">
+                  SEC Disclosure
+                </p>
+                <h2 id="sec-disclosure-title" className="text-lg font-bold text-slate-900">
+                  Accredited Investor Criteria
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSecModalOpen(false)}
+                className="px-3 py-1 rounded-full border border-loopfi-border text-xs font-semibold text-slate-600 hover:bg-loopfi-ice hover:text-slate-900 transition"
+              >
+                Close
+              </button>
+            </div>
+
+            <div className="space-y-3 text-sm text-slate-700 leading-relaxed">
+              <p>
+                Under U.S. Securities and Exchange Commission (SEC) Rule 501 of Regulation D, an
+                individual qualifies as an <strong>Accredited Investor</strong> if they meet at
+                least one of the following criteria:
+              </p>
+              <ul className="list-disc pl-5 space-y-2">
+                <li>
+                  <strong>Income Test:</strong> Earned individual income exceeding{' '}
+                  <strong>$200,000</strong> (or <strong>$300,000</strong> combined with a spouse
+                  or spousal equivalent) in each of the last two years, with a reasonable
+                  expectation of the same in the current year.
+                </li>
+                <li>
+                  <strong>Net Worth Test:</strong> Individual or joint net worth exceeding{' '}
+                  <strong>$1,000,000</strong>, excluding the value of your primary residence.
+                </li>
+                <li>
+                  <strong>Professional Credentials:</strong> Hold a Series{' '}
+                  <strong>7, 65, or 82</strong> license in good standing.
+                </li>
+                <li>
+                  <strong>Entity Qualification:</strong> Certain entities (e.g., family offices,
+                  corporations, or trusts) with over <strong>$5,000,000</strong> in assets, or
+                  where all equity owners are accredited investors.
+                </li>
+              </ul>
+              <div className="rounded-xl bg-loopfi-ice border border-loopfi-border p-3 text-xs text-slate-600">
+                <strong>Risk Disclosure:</strong> Private startup investments are speculative,
+                illiquid, and involve a high degree of risk, including the possible loss of your
+                entire investment.
+              </div>
+            </div>
+
+            <div className="flex justify-end pt-2 border-t border-loopfi-border">
+              <button
+                type="button"
+                onClick={() => setSecModalOpen(false)}
+                className="px-5 py-2 rounded-full bg-loopfi-blue text-white text-sm font-semibold hover:bg-loopfi-deep transition"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </main>
   );
