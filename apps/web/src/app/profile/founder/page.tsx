@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { UsernameInput } from '@/components/UsernameInput';
+import { ReferralCard } from '@/components/ReferralCard';
 
 const INDUSTRIES = ['HealthTech', 'Enterprise SaaS', 'ClimateTech', 'AI/ML', 'DigitalHealth', 'Medical Devices', 'Pharma'];
 const SECTORS = ['AI / Analytics', 'Drugs', 'Hearing Aids', 'AR / VR', 'FinTech', 'Other'];
@@ -12,6 +14,7 @@ const SECTORS = ['AI / Analytics', 'Drugs', 'Hearing Aids', 'AR / VR', 'FinTech'
  */
 export default function FounderProfilePage() {
   const [saved, setSaved] = useState(false);
+  const [username, setUsername] = useState('founder');
   const [sector, setSector] = useState('AI / Analytics');
   const [customSector, setCustomSector] = useState('');
   const [subSector, setSubSector] = useState('');
@@ -48,6 +51,11 @@ export default function FounderProfilePage() {
       >
         <section className="rounded-2xl border border-loopfi-border bg-white p-6 shadow-sm space-y-3">
           <h2 className="text-sm font-bold text-slate-900">1. Founder Individual Details</h2>
+          <UsernameInput
+            value={username}
+            onChange={setUsername}
+            excludeUserId="demo-founder-1"
+          />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input required placeholder="First Name *" className="rounded-lg bg-loopfi-ice border border-loopfi-border px-3 py-2" />
             <input required placeholder="Last Name *" className="rounded-lg bg-loopfi-ice border border-loopfi-border px-3 py-2" />
@@ -132,6 +140,8 @@ export default function FounderProfilePage() {
           Save Founder Profile
         </button>
       </form>
+
+      <ReferralCard />
     </main>
   );
 }

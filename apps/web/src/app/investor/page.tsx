@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import type { DealDetail, PortfolioInvestment } from '@loopfi/shared-types';
 import { DealCarousel } from '@/components/DealCarousel';
+import { ReferralCard } from '@/components/ReferralCard';
 
 /**
  * Dedicated Investor Dashboard (Flow 4):
@@ -116,6 +117,8 @@ export default function InvestorHomePage() {
           ))}
         </div>
       </section>
+
+      <ReferralCard />
     </main>
   );
 }

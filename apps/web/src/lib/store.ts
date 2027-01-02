@@ -34,8 +34,26 @@ export interface StoredUser {
   biometricsEnabled: boolean;
   bioCompleted: boolean;
   founderProfileLinked?: boolean;
+  referralCode: string;
+  referredByCode?: string;
   bio?: Record<string, unknown>;
   createdAt: string;
+}
+
+export function generateUniqueReferralCode(seed = ''): string {
+  const prefix = seed
+    .replace(/[^a-zA-Z0-9]/g, '')
+    .toUpperCase()
+    .slice(0, 3)
+    .padEnd(3, 'X');
+  for (let i = 0; i < 10; i++) {
+    const suffix = crypto.randomBytes(2).toString('hex').toUpperCase();
+    const candidate = `LF-${prefix}${suffix}`;
+    if (!store.users.some((u) => u.referralCode === candidate)) {
+      return candidate;
+    }
+  }
+  return `LF-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
 }
 
 export function hashPassword(password: string): string {
@@ -370,6 +388,7 @@ export const store: {
       profileVisibility: 'FULL',
       biometricsEnabled: false,
       bioCompleted: true,
+      referralCode: 'LF-OWN001',
       createdAt: '2026-12-01T00:00:00.000Z'
     },
     {
@@ -387,6 +406,7 @@ export const store: {
       profileVisibility: 'FULL',
       biometricsEnabled: false,
       bioCompleted: true,
+      referralCode: 'LF-ADM001',
       createdAt: '2026-12-01T00:00:00.000Z'
     },
     {
@@ -404,6 +424,7 @@ export const store: {
       profileVisibility: 'FULL',
       biometricsEnabled: false,
       bioCompleted: false,
+      referralCode: 'LF-INV001',
       createdAt: '2026-12-01T00:00:00.000Z'
     },
     {
@@ -421,6 +442,7 @@ export const store: {
       profileVisibility: 'FULL',
       biometricsEnabled: false,
       bioCompleted: false,
+      referralCode: 'LF-FND001',
       createdAt: '2026-12-01T00:00:00.000Z'
     }
   ],

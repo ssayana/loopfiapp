@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { isBusinessEmail } from '@loopfi/sdui-schema';
+import { UsernameInput } from '@/components/UsernameInput';
+import { ReferralCard } from '@/components/ReferralCard';
 
 /**
  * Full Investor Introduction / Bio Setup (Requirements Section 1.2.3).
@@ -12,6 +14,7 @@ export default function InvestorProfilePage() {
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState('');
   const [form, setForm] = useState({
+    username: 'investor',
     firstName: 'Demo',
     lastName: 'Investor',
     email: 'investor@loopfi.vc',
@@ -113,6 +116,13 @@ export default function InvestorProfilePage() {
       <form onSubmit={handleSave} className="space-y-6 text-xs">
         <section className="rounded-2xl border border-loopfi-border bg-white p-6 shadow-sm space-y-3">
           <h2 className="text-sm font-bold text-slate-900">1. Individual Details</h2>
+          <div className="sm:col-span-2">
+            <UsernameInput
+              value={form.username}
+              onChange={(val) => setForm({ ...form, username: val })}
+              excludeUserId="demo-investor-1"
+            />
+          </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input required placeholder="First Name *" value={form.firstName} onChange={(e) => setForm({ ...form, firstName: e.target.value })} className="rounded-lg bg-loopfi-ice border border-loopfi-border px-3 py-2" />
             <input required placeholder="Last Name *" value={form.lastName} onChange={(e) => setForm({ ...form, lastName: e.target.value })} className="rounded-lg bg-loopfi-ice border border-loopfi-border px-3 py-2" />
@@ -209,6 +219,8 @@ export default function InvestorProfilePage() {
           Save Investor Profile
         </button>
       </form>
+
+      <ReferralCard />
     </main>
   );
 }

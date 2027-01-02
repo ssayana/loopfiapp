@@ -1,7 +1,8 @@
 import crypto from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { RegisterSchema, evaluatePasswordStrength } from '@loopfi/sdui-schema';
-import { hashPassword, store } from '@/lib/store';
+import { hashPassword, generateUniqueReferralCode, store } from '@/lib/store';
+import { SESSION_COOKIE_NAME, signSession } from '@/lib/auth';
 
 export async function POST(req: Request) {
   const body = await req.json();
@@ -46,14 +47,25 @@ export async function POST(req: Request) {
     profileVisibility: 'FULL' as const,
     biometricsEnabled: false,
     bioCompleted: false,
+    referralCode: generateUniqueReferralCode(parsed.data.username),
+    referredByCode: parsed.data.referredByCode?.trim().toUpperCase() || undefined,
     createdAt: new Date().toISOString()
   };
 
   store.users.push(user);
 
+  const token = signSession({
+    userId: user.id,
+    email: user.email,
+    firstName: user.firstName,
+    lastName: user.lastName,
+    roles: user.roles,
+    founderProfileLinked: user.roles.includes('FOUNDER')
+  });
+
   // Verification link/OTP dispatched via Zoho Workplace SMTP (packages/email) in production
   const { passwordHash: _redacted, ...safeUser } = user;
-  return NextResponse.json(
+  const res = NextResponse.json(
     {
       user: safeUser,
       passwordStrength: strength,
@@ -62,4 +74,12 @@ export async function POST(req: Request) {
     },
     { status: 201 }
   );
+  res.cookies.set(SESSION_COOKIE_NAME, token, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+    path: '/',
+    maxAge: 60 * 60 * 24
+  });
+  return res;
 }

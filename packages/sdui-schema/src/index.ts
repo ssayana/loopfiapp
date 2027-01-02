@@ -98,7 +98,8 @@ export const RegisterSchema = z.object({
   username: z.string().min(3).max(32).regex(/^[a-zA-Z0-9._-]+$/),
   email: z.string().email().optional(),
   phone: z.string().min(7).max(20).optional(),
-  password: z.string().min(8)
+  password: z.string().min(8),
+  referredByCode: z.string().max(24).optional()
 }).refine((d) => Boolean(d.email || d.phone), {
   message: 'Either email or phone number is required'
 });
@@ -113,7 +114,9 @@ export const OAuthSchema = z.object({
   role: z.enum(['INVESTOR', 'FOUNDER']),
   email: z.string().email(),
   firstName: z.string().min(1),
-  lastName: z.string().min(1)
+  lastName: z.string().min(1),
+  username: z.string().min(3).max(32).regex(/^[a-zA-Z0-9._-]+$/).optional(),
+  referredByCode: z.string().max(24).optional()
 });
 
 export const AccreditedAttestationSchema = z.object({

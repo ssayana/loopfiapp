@@ -1,8 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { evaluatePasswordStrength, isBusinessEmail } from '@loopfi/sdui-schema';
+import { UsernameInput } from '@/components/UsernameInput';
 
 type Step = 'role' | 'gate' | 'blocked' | 'consent' | 'setup' | 'bio' | 'done';
 
@@ -20,7 +21,23 @@ export default function OnboardingPage() {
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [username, setUsername] = useState('');
+  const [usernameStatus, setUsernameStatus] = useState<'idle' | 'checking' | 'available' | 'taken'>('idle');
   const [email, setEmail] = useState('');
+  const [referredByCode, setReferredByCode] = useState('');
+
+  // Social connect workflow on the Create Profile screen
+  const [connectProvider, setConnectProvider] = useState<'google' | 'linkedin' | null>(null);
+  const [connectedProvider, setConnectedProvider] = useState<'google' | 'linkedin' | null>(null);
+  const [socialEmail, setSocialEmail] = useState('');
+  const [socialFirstName, setSocialFirstName] = useState('');
+  const [socialLastName, setSocialLastName] = useState('');
+  const [referralCode, setReferralCode] = useState('');
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const ref = params.get('ref');
+    if (ref) setReferredByCode(ref.toUpperCase());
+  }, []);
 
   const strength = evaluatePasswordStrength(password);
 
@@ -38,10 +55,27 @@ export default function OnboardingPage() {
 
   async function submitRegister() {
     setError('');
+    if (!username.trim()) {
+      setError('Please choose a unique username.');
+      return;
+    }
+    if (usernameStatus === 'taken') {
+      setError('Please choose an available username before continuing.');
+      return;
+    }
+
     const res = await fetch('/api/auth/register', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ role, firstName, lastName, username, email, password })
+      body: JSON.stringify({
+        role,
+        firstName,
+        lastName,
+        username: username.trim(),
+        email,
+        password,
+        referredByCode: referredByCode || undefined
+      })
     });
     const data = await res.json();
     if (!res.ok) {
@@ -49,26 +83,47 @@ export default function OnboardingPage() {
       return;
     }
     setUserId(data.user.id);
+    setReferralCode(data.user.referralCode ?? '');
     setStep('bio');
   }
 
-  async function submitOAuth(provider: 'google' | 'linkedin') {
+  async function submitSocialConnect(e: React.FormEvent) {
+    e.preventDefault();
+    if (!connectProvider) return;
+    setError('');
+    if (username.trim() && usernameStatus === 'taken') {
+      setError('Please choose an available unique username.');
+      return;
+    }
+
     const res = await fetch('/api/auth/oauth', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        provider,
+        provider: connectProvider,
         role,
-        email: `demo.${provider}@loopfi.vc`,
-        firstName: 'Demo',
-        lastName: provider === 'google' ? 'Google' : 'LinkedIn'
+        email: socialEmail.trim(),
+        firstName: socialFirstName.trim(),
+        lastName: socialLastName.trim(),
+        username: username.trim() || undefined,
+        referredByCode: referredByCode || undefined
       })
     });
     const data = await res.json();
-    if (res.ok) {
-      setUserId(data.user.id);
-      setStep(role === 'INVESTOR' ? 'gate' : 'bio');
+    if (!res.ok) {
+      setError(data.error?.message || data.error || 'Could not connect account.');
+      return;
     }
+
+    setUserId(data.user.id);
+    setUsername(data.user.username);
+    setEmail(data.user.email ?? socialEmail);
+    setFirstName(data.user.firstName);
+    setLastName(data.user.lastName);
+    setReferralCode(data.user.referralCode ?? '');
+    setConnectedProvider(connectProvider);
+    setConnectProvider(null);
+    setStep('bio');
   }
 
   return (
@@ -80,31 +135,27 @@ export default function OnboardingPage() {
         <h1 className="text-2xl font-bold text-slate-900">Get Started</h1>
       </header>
 
+      {/* Step 1: Clean role selection only */}
       {step === 'role' && (
         <section className="rounded-2xl border border-loopfi-border bg-white p-6 shadow-sm space-y-4">
           <button
-            onClick={() => { setRole('INVESTOR'); setStep('gate'); }}
+            onClick={() => {
+              setRole('INVESTOR');
+              setStep('gate');
+            }}
             className="w-full py-3 rounded-xl bg-loopfi-blue text-white font-semibold hover:bg-loopfi-deep transition"
           >
             I am an Investor
           </button>
           <button
-            onClick={() => { setRole('FOUNDER'); setStep('setup'); }}
+            onClick={() => {
+              setRole('FOUNDER');
+              setStep('setup');
+            }}
             className="w-full py-3 rounded-xl border border-loopfi-border bg-loopfi-ice text-loopfi-navy font-semibold hover:border-loopfi-blue transition"
           >
             I am a Founder
           </button>
-          <div className="pt-3 border-t border-loopfi-border grid grid-cols-2 gap-3 text-sm">
-            <button onClick={() => submitOAuth('google')} className="py-2 rounded-lg border border-loopfi-border text-slate-700 font-medium hover:bg-loopfi-ice">
-              Google OAuth
-            </button>
-            <button onClick={() => submitOAuth('linkedin')} className="py-2 rounded-lg border border-loopfi-border text-slate-700 font-medium hover:bg-loopfi-ice">
-              LinkedIn OAuth
-            </button>
-          </div>
-          <p className="text-xs text-slate-500">
-            Referral note: Please refer only Accredited Investors when inviting new investors.
-          </p>
         </section>
       )}
 
@@ -173,34 +224,186 @@ export default function OnboardingPage() {
             onClick={() => setStep('setup')}
             className="w-full py-3 rounded-xl bg-loopfi-blue text-white font-semibold disabled:opacity-40 hover:bg-loopfi-deep"
           >
-            Continue to Account Setup →
+            Continue to Create Profile →
           </button>
         </section>
       )}
 
+      {/* Next screen: Create Profile OR connect existing Google / LinkedIn credentials */}
       {step === 'setup' && (
-        <section className="rounded-2xl border border-loopfi-border bg-white p-6 shadow-sm space-y-3 text-sm">
-          <h2 className="text-lg font-semibold text-slate-900">Account Setup</h2>
-          <div className="grid grid-cols-2 gap-2">
-            <input placeholder="First Name" value={firstName} onChange={(e) => setFirstName(e.target.value)} className="rounded-lg bg-loopfi-ice border border-loopfi-border px-3 py-2" />
-            <input placeholder="Last Name" value={lastName} onChange={(e) => setLastName(e.target.value)} className="rounded-lg bg-loopfi-ice border border-loopfi-border px-3 py-2" />
+        <section className="rounded-2xl border border-loopfi-border bg-white p-6 shadow-sm space-y-4 text-sm">
+          <div className="space-y-1">
+            <h2 className="text-lg font-semibold text-slate-900">Create Your Profile</h2>
+            <p className="text-xs text-slate-500">
+              Connect your existing Google or LinkedIn credentials, or create an account below.
+            </p>
           </div>
-          <input placeholder="Username" value={username} onChange={(e) => setUsername(e.target.value)} className="w-full rounded-lg bg-loopfi-ice border border-loopfi-border px-3 py-2" />
-          <input placeholder="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="w-full rounded-lg bg-loopfi-ice border border-loopfi-border px-3 py-2" />
-          <input placeholder="Password (upper, number, symbol)" type="password" value={password} onChange={(e) => setPassword(e.target.value)} className="w-full rounded-lg bg-loopfi-ice border border-loopfi-border px-3 py-2" />
-          <p className={`text-xs font-medium ${strength.level === 'HIGH' ? 'text-emerald-600' : strength.level === 'MEDIUM' ? 'text-amber-600' : 'text-rose-600'}`}>
-            Password strength: {strength.level}
-          </p>
-          {error && <p className="text-xs text-rose-600">{error}</p>}
-          <button onClick={submitRegister} className="w-full py-3 rounded-xl bg-loopfi-blue text-white font-semibold hover:bg-loopfi-deep">
-            Create Account →
-          </button>
+
+          <div className="grid grid-cols-2 gap-3 text-xs sm:text-sm">
+            <button
+              type="button"
+              onClick={() => {
+                setError('');
+                setConnectProvider('google');
+              }}
+              className={`py-2.5 px-3 rounded-xl border font-semibold transition ${
+                connectProvider === 'google'
+                  ? 'border-loopfi-blue bg-loopfi-ice text-loopfi-navy'
+                  : 'border-loopfi-border text-slate-700 hover:bg-loopfi-ice'
+              }`}
+            >
+              Connect Google
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setError('');
+                setConnectProvider('linkedin');
+              }}
+              className={`py-2.5 px-3 rounded-xl border font-semibold transition ${
+                connectProvider === 'linkedin'
+                  ? 'border-loopfi-blue bg-loopfi-ice text-loopfi-navy'
+                  : 'border-loopfi-border text-slate-700 hover:bg-loopfi-ice'
+              }`}
+            >
+              Connect LinkedIn
+            </button>
+          </div>
+
+          {connectProvider ? (
+            <form
+              onSubmit={submitSocialConnect}
+              className="rounded-xl border border-loopfi-border bg-loopfi-ice/60 p-4 space-y-3"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold uppercase tracking-wide text-loopfi-deep">
+                  Connect {connectProvider === 'google' ? 'Google' : 'LinkedIn'} Account
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setConnectProvider(null)}
+                  className="text-xs text-slate-500 hover:text-slate-800"
+                >
+                  Cancel
+                </button>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  required
+                  placeholder="First Name"
+                  value={socialFirstName}
+                  onChange={(e) => setSocialFirstName(e.target.value)}
+                  className="rounded-lg bg-white border border-loopfi-border px-3 py-2 text-xs sm:text-sm"
+                />
+                <input
+                  required
+                  placeholder="Last Name"
+                  value={socialLastName}
+                  onChange={(e) => setSocialLastName(e.target.value)}
+                  className="rounded-lg bg-white border border-loopfi-border px-3 py-2 text-xs sm:text-sm"
+                />
+              </div>
+              <input
+                required
+                type="email"
+                placeholder={
+                  connectProvider === 'google' ? 'Google Email Address' : 'LinkedIn Email Address'
+                }
+                value={socialEmail}
+                onChange={(e) => setSocialEmail(e.target.value)}
+                className="w-full rounded-lg bg-white border border-loopfi-border px-3 py-2 text-xs sm:text-sm"
+              />
+              <UsernameInput
+                value={username}
+                onChange={setUsername}
+                onStatusChange={setUsernameStatus}
+              />
+              {error && <p className="text-xs text-rose-600">{error}</p>}
+              <button
+                type="submit"
+                disabled={usernameStatus === 'taken'}
+                className="w-full py-2.5 rounded-xl bg-loopfi-blue text-white font-semibold hover:bg-loopfi-deep disabled:opacity-40"
+              >
+                Continue with {connectProvider === 'google' ? 'Google' : 'LinkedIn'} →
+              </button>
+            </form>
+          ) : (
+            <div className="space-y-3 pt-2 border-t border-loopfi-border">
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  placeholder="First Name"
+                  value={firstName}
+                  onChange={(e) => setFirstName(e.target.value)}
+                  className="rounded-lg bg-loopfi-ice border border-loopfi-border px-3 py-2"
+                />
+                <input
+                  placeholder="Last Name"
+                  value={lastName}
+                  onChange={(e) => setLastName(e.target.value)}
+                  className="rounded-lg bg-loopfi-ice border border-loopfi-border px-3 py-2"
+                />
+              </div>
+              <UsernameInput
+                value={username}
+                onChange={setUsername}
+                onStatusChange={setUsernameStatus}
+              />
+              <input
+                placeholder="Email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full rounded-lg bg-loopfi-ice border border-loopfi-border px-3 py-2"
+              />
+              <input
+                placeholder="Password (upper, number, symbol)"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full rounded-lg bg-loopfi-ice border border-loopfi-border px-3 py-2"
+              />
+              <p
+                className={`text-xs font-medium ${
+                  strength.level === 'HIGH'
+                    ? 'text-emerald-600'
+                    : strength.level === 'MEDIUM'
+                      ? 'text-amber-600'
+                      : 'text-rose-600'
+                }`}
+              >
+                Password strength: {strength.level}
+              </p>
+              {referredByCode && (
+                <p className="text-xs text-loopfi-deep bg-loopfi-ice border border-loopfi-border rounded-lg px-3 py-2">
+                  Referral code applied: <strong>{referredByCode}</strong>
+                </p>
+              )}
+              {error && <p className="text-xs text-rose-600">{error}</p>}
+              <button
+                onClick={submitRegister}
+                disabled={usernameStatus === 'taken'}
+                className="w-full py-3 rounded-xl bg-loopfi-blue text-white font-semibold hover:bg-loopfi-deep disabled:opacity-40"
+              >
+                Create Account →
+              </button>
+            </div>
+          )}
         </section>
       )}
 
       {step === 'bio' && (
         <section className="rounded-2xl border border-loopfi-border bg-white p-6 shadow-sm space-y-3 text-sm">
-          <h2 className="text-lg font-semibold text-slate-900">Profile & Business Bio</h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-lg font-semibold text-slate-900">Profile &amp; Business Bio</h2>
+            {connectedProvider && (
+              <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold">
+                Connected via {connectedProvider === 'google' ? 'Google' : 'LinkedIn'}
+              </span>
+            )}
+          </div>
+          <p className="text-xs text-slate-500">
+            Username: <strong className="text-slate-800">@{username}</strong>
+          </p>
           <input
             placeholder="Business Email"
             value={bizEmail}
@@ -231,10 +434,19 @@ export default function OnboardingPage() {
         <section className="rounded-2xl border border-emerald-300 bg-white p-6 shadow-sm space-y-4">
           <h2 className="text-lg font-semibold text-emerald-700">Onboarding Complete</h2>
           <p className="text-sm text-slate-600">
-            Your LoopFI account is ready. Explore live investment opportunities.
+            Welcome, <strong>@{username || 'member'}</strong>! Your LoopFI account is ready.
           </p>
-          <Link href="/deals" className="inline-block px-5 py-2.5 rounded-full bg-loopfi-blue text-white text-sm font-semibold hover:bg-loopfi-deep">
-            Browse Live Deals →
+          {referralCode && (
+            <div className="rounded-xl bg-loopfi-ice border border-loopfi-border p-3 text-xs text-slate-700">
+              Your unique referral code (also available in your Dashboard &amp; Profile):{' '}
+              <strong className="text-loopfi-navy tracking-wider">{referralCode}</strong>
+            </div>
+          )}
+          <Link
+            href={role === 'FOUNDER' ? '/founder' : '/investor'}
+            className="inline-block px-5 py-2.5 rounded-full bg-loopfi-blue text-white text-sm font-semibold hover:bg-loopfi-deep"
+          >
+            Go to Dashboard →
           </Link>
         </section>
       )}
