@@ -10,6 +10,7 @@ export interface SessionPayload {
   firstName: string;
   lastName: string;
   roles: UserRole[];
+  founderProfileLinked?: boolean;
   exp: number;
 }
 

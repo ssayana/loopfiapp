@@ -5,21 +5,71 @@ import Link from 'next/link';
 import type { FounderDiscoveredInvestor } from '@loopfi/shared-types';
 
 export default function FounderPage() {
+  const [checked, setChecked] = useState(false);
+  const [allowed, setAllowed] = useState(false);
   const [query, setQuery] = useState('');
   const [investors, setInvestors] = useState<FounderDiscoveredInvestor[]>([]);
   const [targets, setTargets] = useState<string[]>(['disc-1']);
 
   useEffect(() => {
+    fetch('/api/auth/me', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((d) => setAllowed(Boolean(d.canAccessFounderSection)))
+      .catch(() => setAllowed(false))
+      .finally(() => setChecked(true));
+  }, []);
+
+  useEffect(() => {
+    if (!allowed) return;
     const params = new URLSearchParams();
     if (query) params.set('q', query);
     fetch(`/api/founder/investors?${params.toString()}`)
       .then((r) => r.json())
       .then((d) => setInvestors(d.investors ?? []))
       .catch(() => {});
-  }, [query]);
+  }, [query, allowed]);
 
   function toggleTarget(id: string) {
     setTargets((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  }
+
+  if (!checked) {
+    return (
+      <main className="max-w-lg mx-auto px-6 py-16 text-center text-sm text-slate-500">
+        Checking Founder access...
+      </main>
+    );
+  }
+
+  if (!allowed) {
+    return (
+      <main className="max-w-lg mx-auto px-6 py-14">
+        <section className="rounded-2xl border border-loopfi-border bg-white p-6 shadow-sm space-y-4 text-center">
+          <p className="text-xs font-semibold uppercase tracking-wide text-loopfi-blue">
+            Founder Profile Required
+          </p>
+          <h1 className="text-xl font-bold text-slate-900">Founder Section Locked</h1>
+          <p className="text-sm text-slate-600 leading-relaxed">
+            Investors can only access the <strong>Founder</strong> and <strong>Pricing</strong>{' '}
+            sections after setting up and linking a Founder profile.
+          </p>
+          <div className="flex flex-wrap justify-center gap-3 pt-1">
+            <Link
+              href="/profile/founder"
+              className="px-5 py-2.5 rounded-full bg-loopfi-blue text-white text-xs font-semibold hover:bg-loopfi-deep"
+            >
+              Link &amp; Setup Founder Profile →
+            </Link>
+            <Link
+              href="/investor"
+              className="px-5 py-2.5 rounded-full border border-loopfi-border text-xs font-semibold text-slate-700 hover:bg-loopfi-ice"
+            >
+              Back to Investor Dashboard
+            </Link>
+          </div>
+        </section>
+      </main>
+    );
   }
 
   return (

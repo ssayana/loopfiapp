@@ -33,6 +33,7 @@ export interface StoredUser {
   profileVisibility: ProfileVisibility;
   biometricsEnabled: boolean;
   bioCompleted: boolean;
+  founderProfileLinked?: boolean;
   bio?: Record<string, unknown>;
   createdAt: string;
 }

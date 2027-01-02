@@ -18,6 +18,20 @@ export function isAdminOrSuperUser(roles: UserRole[] = []): boolean {
   return roles.some((r) => ADMIN_ELIGIBLE_ROLES.includes(r));
 }
 
+/**
+ * Investors cannot see Founder or Pricing sections unless they are also
+ * a Founder (or Admin/Owner) OR have linked their Founder profile.
+ */
+export function canAccessFounderAndPricing(
+  roles: UserRole[] = [],
+  founderProfileLinked = false
+): boolean {
+  if (founderProfileLinked) return true;
+  return roles.some((r) =>
+    ['ADMIN', 'COMPANY_OWNER', 'FOUNDER', 'CO_FOUNDER'].includes(r)
+  );
+}
+
 export type SubscriptionTier = 'BASIC' | 'PREMIUM';
 export type PaymentProviderType = 'PAYVELA' | 'STRIPE';
 export type ProfileVisibility = 'FULL' | 'NAME_ONLY';

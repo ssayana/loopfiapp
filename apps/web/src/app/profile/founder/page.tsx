@@ -38,8 +38,10 @@ export default function FounderProfilePage() {
       </header>
 
       <form
-        onSubmit={(e) => {
+        onSubmit={async (e) => {
           e.preventDefault();
+          // Link Founder profile to the current signed-in account (unlocks Founder & Pricing)
+          await fetch('/api/profile/link-founder', { method: 'POST' }).catch(() => {});
           setSaved(true);
         }}
         className="space-y-6 text-xs"

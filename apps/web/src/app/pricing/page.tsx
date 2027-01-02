@@ -1,14 +1,23 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 
 export default function PricingPage() {
+  const [checked, setChecked] = useState(false);
+  const [allowed, setAllowed] = useState(false);
   const [monthly, setMonthly] = useState(19.99);
   const [annual, setAnnual] = useState(199.9);
   const [billing, setBilling] = useState<'MONTHLY' | 'ANNUAL'>('MONTHLY');
   const [result, setResult] = useState('');
 
   useEffect(() => {
+    fetch('/api/auth/me', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((d) => setAllowed(Boolean(d.canAccessFounderSection)))
+      .catch(() => setAllowed(false))
+      .finally(() => setChecked(true));
+
     fetch('/api/settings')
       .then((r) => r.json())
       .then((d) => {
@@ -17,6 +26,45 @@ export default function PricingPage() {
       })
       .catch(() => {});
   }, []);
+
+  if (!checked) {
+    return (
+      <main className="max-w-lg mx-auto px-6 py-16 text-center text-sm text-slate-500">
+        Checking access...
+      </main>
+    );
+  }
+
+  if (!allowed) {
+    return (
+      <main className="max-w-lg mx-auto px-6 py-14">
+        <section className="rounded-2xl border border-loopfi-border bg-white p-6 shadow-sm space-y-4 text-center">
+          <p className="text-xs font-semibold uppercase tracking-wide text-loopfi-blue">
+            Founder Profile Required
+          </p>
+          <h1 className="text-xl font-bold text-slate-900">Pricing Section Locked</h1>
+          <p className="text-sm text-slate-600 leading-relaxed">
+            Investors cannot view the <strong>Founder</strong> or <strong>Pricing</strong> sections
+            unless they are also a Founder and have linked their Investor &amp; Founder profiles.
+          </p>
+          <div className="flex flex-wrap justify-center gap-3 pt-1">
+            <Link
+              href="/profile/founder"
+              className="px-5 py-2.5 rounded-full bg-loopfi-blue text-white text-xs font-semibold hover:bg-loopfi-deep"
+            >
+              Link &amp; Setup Founder Profile →
+            </Link>
+            <Link
+              href="/investor"
+              className="px-5 py-2.5 rounded-full border border-loopfi-border text-xs font-semibold text-slate-700 hover:bg-loopfi-ice"
+            >
+              Back to Investor Dashboard
+            </Link>
+          </div>
+        </section>
+      </main>
+    );
+  }
 
   async function checkout() {
     const res = await fetch('/api/payments/subscribe', {

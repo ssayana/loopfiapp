@@ -7,14 +7,13 @@ import { LoopFILogo } from './LoopFILogo';
 
 const BASE_LINKS = [
   { href: '/deals', label: 'Deals' },
-  { href: '/portfolio', label: 'Portfolio' },
-  { href: '/founder', label: 'Founder' },
-  { href: '/pricing', label: 'Pricing' }
+  { href: '/portfolio', label: 'Portfolio' }
 ];
 
 interface MeResponse {
   authenticated: boolean;
   isAdminEligible: boolean;
+  canAccessFounderSection: boolean;
   user: { firstName: string; roles: string[] } | null;
 }
 
@@ -24,6 +23,7 @@ export function AppHeader() {
   const [me, setMe] = useState<MeResponse>({
     authenticated: false,
     isAdminEligible: false,
+    canAccessFounderSection: false,
     user: null
   });
 
@@ -36,14 +36,27 @@ export function AppHeader() {
 
   async function logout() {
     await fetch('/api/auth/logout', { method: 'POST' });
-    setMe({ authenticated: false, isAdminEligible: false, user: null });
+    setMe({
+      authenticated: false,
+      isAdminEligible: false,
+      canAccessFounderSection: false,
+      user: null
+    });
     router.push('/');
     router.refresh();
   }
 
-  const navLinks = me.isAdminEligible
-    ? [...BASE_LINKS, { href: '/admin', label: 'Admin' }]
-    : BASE_LINKS;
+  // Investors cannot see Founder or Pricing unless they are also a Founder / linked Founder profile
+  const navLinks = [
+    ...BASE_LINKS,
+    ...(me.canAccessFounderSection
+      ? [
+          { href: '/founder', label: 'Founder' },
+          { href: '/pricing', label: 'Pricing' }
+        ]
+      : []),
+    ...(me.isAdminEligible ? [{ href: '/admin', label: 'Admin' }] : [])
+  ];
 
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-loopfi-border">
