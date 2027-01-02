@@ -5,11 +5,6 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { LoopFILogo } from './LoopFILogo';
 
-const BASE_LINKS = [
-  { href: '/deals', label: 'Deals' },
-  { href: '/portfolio', label: 'Portfolio' }
-];
-
 interface MeResponse {
   authenticated: boolean;
   isAdminEligible: boolean;
@@ -46,50 +41,56 @@ export function AppHeader() {
     router.refresh();
   }
 
-  // Investors cannot see Founder or Pricing unless they are also a Founder / linked Founder profile
-  const navLinks = [
-    ...BASE_LINKS,
-    ...(me.canAccessFounderSection
-      ? [
-          { href: '/founder', label: 'Founder' },
-          { href: '/pricing', label: 'Pricing' }
-        ]
-      : []),
-    ...(me.isAdminEligible ? [{ href: '/admin', label: 'Admin' }] : [])
-  ];
+  // Logged-out visitors see ONLY the logo + Sign In / Get Started.
+  // Role-specific navigation appears strictly after sign-in.
+  const navLinks = !me.authenticated
+    ? []
+    : [
+        { href: '/deals', label: 'Deals' },
+        { href: '/portfolio', label: 'Portfolio' },
+        ...(me.canAccessFounderSection
+          ? [
+              { href: '/founder', label: 'Founder' },
+              { href: '/pricing', label: 'Pricing' }
+            ]
+          : []),
+        ...(me.isAdminEligible ? [{ href: '/admin', label: 'Admin' }] : [])
+      ];
 
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-loopfi-border">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-        <Link href="/" className="shrink-0 flex items-center">
+        <Link href="/" className="shrink-0 flex items-center focus:outline-none">
           <LoopFILogo size="sm" variant="color" />
         </Link>
 
-        <nav className="flex items-center gap-1 overflow-x-auto whitespace-nowrap text-xs sm:text-sm">
-          {navLinks.map((item) => {
-            const active =
-              pathname === item.href ||
-              (item.href !== '/' && pathname.startsWith(item.href + '/'));
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`px-3 py-1.5 rounded-full font-medium transition ${
-                  active
-                    ? 'bg-loopfi-blue text-white'
-                    : 'text-slate-600 hover:text-loopfi-blue hover:bg-loopfi-ice'
-                }`}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
+        {navLinks.length > 0 && (
+          <nav className="flex items-center gap-1 overflow-x-auto whitespace-nowrap text-xs sm:text-sm">
+            {navLinks.map((item) => {
+              const active =
+                pathname === item.href ||
+                (item.href !== '/' && pathname.startsWith(item.href + '/'));
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`px-3 py-1.5 rounded-full font-medium transition ${
+                    active
+                      ? 'bg-loopfi-blue text-white'
+                      : 'text-slate-600 hover:text-loopfi-blue hover:bg-loopfi-ice'
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+        )}
 
-        <div className="hidden sm:flex items-center gap-2 shrink-0 text-xs">
+        <div className="flex items-center gap-2 shrink-0 text-xs">
           {me.authenticated ? (
             <>
-              <span className="text-slate-600 font-medium">
+              <span className="hidden sm:inline text-slate-600 font-medium">
                 {me.user?.firstName}
                 {me.isAdminEligible ? ' (Super User)' : ''}
               </span>
