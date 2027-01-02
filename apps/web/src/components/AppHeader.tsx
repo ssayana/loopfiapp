@@ -98,18 +98,12 @@ export function AppHeader() {
 
         <div className="flex items-center gap-2 shrink-0 text-xs">
           {me.authenticated ? (
-            <>
-              <span className="hidden sm:inline text-slate-600 font-medium">
-                {me.user?.firstName}
-                {me.isAdminEligible ? ' (Super User)' : ''}
-              </span>
-              <button
-                onClick={logout}
-                className="px-3 py-1.5 rounded-full border border-loopfi-border text-slate-700 font-semibold hover:bg-loopfi-ice transition"
-              >
-                Sign Out
-              </button>
-            </>
+            <button
+              onClick={logout}
+              className="px-3 py-1.5 rounded-full border border-loopfi-border text-slate-700 font-semibold hover:bg-loopfi-ice transition"
+            >
+              Sign Out
+            </button>
           ) : (
             <>
               <Link
