@@ -89,7 +89,7 @@ function LoginFormInner() {
 
       <div className="rounded-2xl border border-loopfi-border bg-white p-4 text-xs text-slate-600 space-y-1.5">
         <div className="font-bold text-loopfi-navy">
-          Demo Test Accounts (Password: <code>LoopFI@2026!</code>)
+          Demo Test Accounts
         </div>
         <div>
           <strong>1. Super User / LoopFI Owner (Admin):</strong> <code>owner@loopfi.vc</code>
