@@ -60,8 +60,8 @@ export function DealCarousel() {
         </div>
         <div className="flex items-center gap-2 text-xs">
           {!authenticated && (
-            <span className="px-2.5 py-1 rounded-full bg-white border border-loopfi-border text-loopfi-deep font-medium">
-              Sign in to view details
+            <span className="px-3 py-1 rounded-full bg-white border border-loopfi-border text-loopfi-deep font-medium">
+              Sign in or click below Deal to view the details
             </span>
           )}
           {deals.length > 1 && (

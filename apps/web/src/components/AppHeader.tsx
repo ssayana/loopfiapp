@@ -63,10 +63,10 @@ export function AppHeader() {
             <LoopFILogo size="sm" variant="color" />
           </Link>
           <p
-            className={`font-display font-medium text-slate-600 border-l border-loopfi-border pl-3.5 whitespace-nowrap ${
+            className={`font-display font-semibold bg-loopfi-blue text-white rounded-full px-4 py-1.5 shadow-sm whitespace-nowrap ${
               me.authenticated
-                ? 'hidden 2xl:block text-[13px]'
-                : 'hidden lg:block text-[13px] xl:text-[16px]'
+                ? 'hidden 2xl:block text-[12px]'
+                : 'hidden lg:block text-[12px] xl:text-[14px]'
             }`}
           >
             Connecting Visionary Founders with Strategic Investors to Build the Future.
