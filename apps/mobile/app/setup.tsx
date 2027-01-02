@@ -60,7 +60,7 @@ export default function SetupScreen() {
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-      <Text style={styles.kicker}>STEP 2 • ACCOUNT &amp; BIO</Text>
+      <Text style={styles.kicker}>LOOPFI</Text>
       <Text style={styles.title}>Account Setup &amp; Bio</Text>
 
       <View style={styles.card}>
@@ -69,7 +69,7 @@ export default function SetupScreen() {
         <Text style={[styles.helper, { color: strength.level === 'HIGH' ? LOOPFI_THEME.success : strength.level === 'MEDIUM' ? LOOPFI_THEME.warning : LOOPFI_THEME.danger }]}>
           Password strength: {strength.level}
         </Text>
-        <TextInput style={[styles.input, !bizValid && styles.inputError]} placeholder="Business email (no Gmail/Yahoo)" placeholderTextColor={LOOPFI_THEME.subtle} keyboardType="email-address" autoCapitalize="none" value={bizEmail} onChangeText={setBizEmail} />
+        <TextInput style={[styles.input, !bizValid && styles.inputError]} placeholder="Business email" placeholderTextColor={LOOPFI_THEME.subtle} keyboardType="email-address" autoCapitalize="none" value={bizEmail} onChangeText={setBizEmail} />
         {!bizValid && (
           <Text style={[styles.helper, { color: LOOPFI_THEME.danger }]}>
             Business email only — free email providers are not accepted.
@@ -83,7 +83,7 @@ export default function SetupScreen() {
       </View>
 
       <View style={styles.card}>
-        <Text style={styles.label}>Professions (multi-select)</Text>
+        <Text style={styles.label}>Professions</Text>
         <View style={styles.chipWrap}>
           {PROFESSION_OPTIONS.map((p) => {
             const active = professions.includes(p);

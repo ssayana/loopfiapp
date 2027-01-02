@@ -52,7 +52,7 @@ export function DealCarousel() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-loopfi-blue">
-            Live Deals Open for Basic Customers • Auto-rotates every 30s
+            Live Deals
           </p>
           <h2 className="text-lg font-bold text-slate-900">
             Featured Live Deal ({index + 1} of {deals.length})

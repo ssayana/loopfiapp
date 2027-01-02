@@ -24,7 +24,7 @@ export default function OnboardingScreen() {
         <View style={styles.card}>
           <Text style={styles.kicker}>INVESTOR QUALIFICATION</Text>
           <Text style={styles.title}>Accredited Status</Text>
-          <Text style={styles.muted}>Self-attestation required. Tap ? to view SEC criteria.</Text>
+          <Text style={styles.muted}>Select your investor status. Tap ? to learn more.</Text>
           <View style={styles.row}>
             <Pressable style={[styles.primaryBtn, { flex: 1 }]} onPress={() => setStep('consent')}>
               <Text style={styles.primaryText}>Accredited Investor</Text>

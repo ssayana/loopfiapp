@@ -114,9 +114,9 @@ export default function FounderPage() {
       <section className="rounded-2xl border border-loopfi-border bg-white p-5 shadow-sm space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="font-bold text-sm text-slate-900">Investor Discovery (PII Masked)</h2>
+            <h2 className="font-bold text-sm text-slate-900">Investor Discovery</h2>
             <p className="text-xs text-slate-500">
-              Full address, email, and phone number are never shown to founders.
+              Search strategic investors by industry, city, and investment focus.
             </p>
           </div>
           <input

@@ -141,7 +141,7 @@ export default function InvestorProfilePage() {
           <h2 className="text-sm font-bold text-slate-900">2. Business / Company Details</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input required placeholder="Business / Company Name *" value={form.companyName} onChange={(e) => setForm({ ...form, companyName: e.target.value })} className="rounded-lg bg-loopfi-ice border border-loopfi-border px-3 py-2" />
-            <input required type="email" placeholder="Business Email * (no Gmail/Yahoo)" value={form.businessEmail} onChange={(e) => setForm({ ...form, businessEmail: e.target.value })} className="rounded-lg bg-loopfi-ice border border-loopfi-border px-3 py-2" />
+            <input required type="email" placeholder="Business Email *" value={form.businessEmail} onChange={(e) => setForm({ ...form, businessEmail: e.target.value })} className="rounded-lg bg-loopfi-ice border border-loopfi-border px-3 py-2" />
             <input required placeholder="Business Phone *" value={form.businessPhone} onChange={(e) => setForm({ ...form, businessPhone: e.target.value })} className="rounded-lg bg-loopfi-ice border border-loopfi-border px-3 py-2" />
             <input required placeholder="Business Address Line 1 *" value={form.bizLine1} onChange={(e) => setForm({ ...form, bizLine1: e.target.value })} className="rounded-lg bg-loopfi-ice border border-loopfi-border px-3 py-2" />
             <input placeholder="LinkedIn URL *" value={form.bizLinkedIn} onChange={(e) => setForm({ ...form, bizLinkedIn: e.target.value })} className="rounded-lg bg-loopfi-ice border border-loopfi-border px-3 py-2" />

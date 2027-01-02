@@ -75,7 +75,7 @@ export default function OnboardingPage() {
     <main className="max-w-lg mx-auto px-6 py-12 space-y-6">
       <header className="space-y-1 text-center">
         <p className="text-xs font-semibold uppercase tracking-wide text-loopfi-blue">
-          LoopFI Onboarding • KYC Excluded
+          LoopFI
         </p>
         <h1 className="text-2xl font-bold text-slate-900">Get Started</h1>
       </header>
@@ -111,7 +111,7 @@ export default function OnboardingPage() {
       {step === 'gate' && (
         <section className="rounded-2xl border border-loopfi-border bg-white p-6 shadow-sm space-y-4">
           <h2 className="text-lg font-semibold text-slate-900">Accredited Investor Qualification</h2>
-          <p className="text-xs text-slate-500">Self-attestation required. Click ? to review SEC criteria.</p>
+          <p className="text-xs text-slate-500">Select your investor status. Click ? to learn more.</p>
           <div className="flex gap-2">
             <button
               onClick={() => setStep('consent')}
@@ -193,7 +193,7 @@ export default function OnboardingPage() {
           </p>
           {error && <p className="text-xs text-rose-600">{error}</p>}
           <button onClick={submitRegister} className="w-full py-3 rounded-xl bg-loopfi-blue text-white font-semibold hover:bg-loopfi-deep">
-            Create Account (Skip KYC) →
+            Create Account →
           </button>
         </section>
       )}
@@ -202,7 +202,7 @@ export default function OnboardingPage() {
         <section className="rounded-2xl border border-loopfi-border bg-white p-6 shadow-sm space-y-3 text-sm">
           <h2 className="text-lg font-semibold text-slate-900">Profile & Business Bio</h2>
           <input
-            placeholder="Business Email (no Gmail/Yahoo)"
+            placeholder="Business Email"
             value={bizEmail}
             onChange={(e) => setBizEmail(e.target.value)}
             className="w-full rounded-lg bg-loopfi-ice border border-loopfi-border px-3 py-2"
@@ -231,7 +231,7 @@ export default function OnboardingPage() {
         <section className="rounded-2xl border border-emerald-300 bg-white p-6 shadow-sm space-y-4">
           <h2 className="text-lg font-semibold text-emerald-700">Onboarding Complete</h2>
           <p className="text-sm text-slate-600">
-            Account <code className="bg-loopfi-ice px-1.5 py-0.5 rounded">{userId}</code> ready with KYC skipped (<code>ENABLE_KYC=false</code>).
+            Your LoopFI account is ready. Explore live investment opportunities.
           </p>
           <Link href="/deals" className="inline-block px-5 py-2.5 rounded-full bg-loopfi-blue text-white text-sm font-semibold hover:bg-loopfi-deep">
             Browse Live Deals →

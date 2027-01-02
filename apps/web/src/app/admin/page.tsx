@@ -226,13 +226,9 @@ export default function AdminConsolePage() {
             <p className="text-xs font-semibold uppercase tracking-wide text-loopfi-blue">
               Restricted Access
             </p>
-            <h1 className="text-xl font-bold text-slate-900">
-              Super-User / Founder Access Required
-            </h1>
+            <h1 className="text-xl font-bold text-slate-900">Admin Sign In</h1>
             <p className="text-xs text-slate-600 mt-1">
-              Admin Console &amp; Copilot are enabled only for{' '}
-              <strong>FOUNDER</strong>, <strong>COMPANY_OWNER</strong>, and{' '}
-              <strong>ADMIN</strong> accounts.
+              Sign in with an authorized LoopFI owner or admin account.
             </p>
           </div>
           <form onSubmit={handleAdminSignIn} className="space-y-3 text-sm">
@@ -368,7 +364,6 @@ export default function AdminConsolePage() {
       <section className="rounded-2xl border border-loopfi-border bg-white p-6 shadow-sm space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-bold text-slate-900">Deal Blasts</h2>
-          <span className="text-xs text-slate-500">Zoho Workplace SMTP / AWS SES</span>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="p-4 rounded-xl border border-loopfi-border bg-loopfi-ice space-y-3">
@@ -555,7 +550,7 @@ export default function AdminConsolePage() {
       <section className="rounded-2xl border border-loopfi-border bg-white p-6 shadow-sm space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-xs font-semibold text-loopfi-blue">Masters - Countries (Alphabetical)</p>
+            <p className="text-xs font-semibold text-loopfi-blue">Masters — Countries</p>
             <h2 className="text-lg font-bold text-slate-900">Master Data Management</h2>
           </div>
           <input value={countryQuery} onChange={(e) => setCountryQuery(e.target.value)} placeholder="Search country..." className="rounded-lg bg-loopfi-ice border border-loopfi-border px-3 py-1.5 text-xs w-56" />
@@ -595,7 +590,7 @@ export default function AdminConsolePage() {
       </section>
 
       <section className="rounded-2xl border border-loopfi-border bg-white p-6 shadow-sm space-y-4">
-        <h2 className="text-lg font-bold text-slate-900">Investor Approval Queue (Select → View → Approve)</h2>
+        <h2 className="text-lg font-bold text-slate-900">Investor Approval Queue</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {approvals.map((inv) => (
             <div key={inv.userId} className="p-4 rounded-xl border border-loopfi-border bg-loopfi-ice flex items-center justify-between gap-3 text-xs">

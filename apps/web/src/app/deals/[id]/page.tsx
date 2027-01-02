@@ -64,7 +64,7 @@ export default function DealDetailPage() {
     });
     const data = await res.json();
     if (res.ok) {
-      setSignMsg(`Documenso session created: ${data.session.documentId} (${data.session.status})`);
+      setSignMsg('Signing session created. Check your email to complete execution.');
     }
   }
 
@@ -211,8 +211,8 @@ export default function DealDetailPage() {
 
       <section className="rounded-2xl border border-loopfi-blue/30 bg-white p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="font-bold text-sm text-slate-900">SAFE / CCPS E-Signature (Documenso)</h2>
-          <p className="text-xs text-slate-500">Open-source, near-$0 cost signing session archived to Investor Vault.</p>
+          <h2 className="font-bold text-sm text-slate-900">SAFE / CCPS E-Signature</h2>
+          <p className="text-xs text-slate-500">Sign electronically and save a copy to your Portfolio Vault.</p>
           {signMsg && <p className="text-xs text-emerald-600 font-medium mt-1">{signMsg}</p>}
         </div>
         <button

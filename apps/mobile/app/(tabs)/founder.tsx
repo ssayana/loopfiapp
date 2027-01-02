@@ -26,7 +26,7 @@ export default function FounderScreen() {
         <Text style={styles.body}>Goal: $1.0M • Attended: 64 • Liked: 31 • Committed: 20</Text>
       </View>
 
-      <Text style={styles.sectionTitle}>Investor Discovery (PII Masked)</Text>
+      <Text style={styles.sectionTitle}>Investor Discovery</Text>
       <TextInput style={styles.input} placeholder="Search city, industry, profession..." placeholderTextColor={LOOPFI_THEME.subtle} value={query} onChangeText={setQuery} />
 
       {filtered.map((inv) => {
