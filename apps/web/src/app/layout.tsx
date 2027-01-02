@@ -3,6 +3,7 @@ import { Inter, Montserrat } from 'next/font/google';
 import './globals.css';
 import { AppHeader } from '@/components/AppHeader';
 import { LoopFILogo } from '@/components/LoopFILogo';
+import { GeneralChatDrawer } from '@/components/GeneralChatDrawer';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -29,6 +30,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-screen flex flex-col font-sans antialiased bg-loopfi-ice text-slate-900">
         <AppHeader />
         <div className="flex-1">{children}</div>
+        <GeneralChatDrawer />
         <footer className="bg-loopfi-blue text-white mt-12">
           <div className="max-w-6xl mx-auto px-6 py-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
             <div className="space-y-2">

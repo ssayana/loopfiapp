@@ -55,9 +55,8 @@ export async function GET(
   <rect x="238" y="48" width="210" height="36" rx="18" fill="#FFFFFF" fill-opacity="0.92"/>
   <text x="343" y="71" text-anchor="middle" fill="#0A3B7A" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="700">${esc(deal.sector.toUpperCase())}</text>
 
-  <!-- Brand tag top right -->
-  <text x="1136" y="72" text-anchor="end" fill="#FFFFFF" fill-opacity="0.9" font-family="Montserrat, Arial, sans-serif" font-size="22" font-weight="800">LoopFI</text>
-  <text x="1136" y="92" text-anchor="end" fill="#FFFFFF" fill-opacity="0.7" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="700" letter-spacing="1.4">UNITE. INVEST. SUCCEED.</text>
+  <!-- Powered by LoopFI (no tagline per branding direction) -->
+  <text x="1136" y="72" text-anchor="end" fill="#FFFFFF" fill-opacity="0.92" font-family="Montserrat, Arial, sans-serif" font-size="18" font-weight="600">Powered by <tspan font-weight="800" font-size="22">LoopFI</tspan></text>
 
   <!-- Startup monogram + title -->
   <rect x="64" y="132" width="84" height="84" rx="22" fill="#FFFFFF"/>
